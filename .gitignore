@@ -1,6 +1,10 @@
 # Dependencies
 node_modules/
 promo/node_modules/
+site/node_modules/
+site/dist/
+site/public/assets/
+*.tsbuildinfo
 
 # User Data, Personal State, Offline Cache & Secrets
 data/

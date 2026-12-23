@@ -25,18 +25,27 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Assemble static site bundle
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+
+      - name: Install landing dependencies
+        working-directory: site
+        run: npm ci
+
+      - name: Build Vite + React + Tailwind landing bundle
+        working-directory: site
         run: |
-          mkdir -p _site/assets/screenshots
-          cp -r site/* _site/
-          cp docs/logo.png _site/assets/logo.png
-          cp docs/screenshots/*.png _site/assets/screenshots/
-          touch _site/.nojekyll
+          npm run build
+          touch dist/.nojekyll
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: _site
+          path: site/dist
 
   deploy:
     environment:
