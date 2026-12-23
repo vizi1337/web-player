@@ -7,7 +7,7 @@
 
 ## Установка (Windows)
 
-Скачай последнюю версию на странице **Releases**:
+Скачай последнюю версию на странице [**Releases**](https://github.com/vizi1337/web-player/releases/latest):
 
 1. **Установщик (рекомендуется)** — `WEB-Setup-0.3.0.exe`
    - Ставится в `%LOCALAPPDATA%\Programs\WEB` без прав администратора.

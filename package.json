@@ -3,7 +3,7 @@
   "version": "0.3.0",
   "description": "Minimalist Tauri desktop music player with SoundCloud & Spotify parsing",
   "webUpdater": {
-    "repo": ""
+    "repo": "vizi1337/web-player"
   },
   "scripts": {
     "dev": "tauri dev",
