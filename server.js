@@ -52,7 +52,7 @@ const lyrics = createLyrics({
   textMatch,
   ua: UA
 });
-const soundcloud = createSoundCloud({ net, textMatch });
+const soundcloud = createSoundCloud({ net, textMatch, cacheDir: stateStore.CACHE_DIR });
 const tasteMeta = createTasteMeta({
   cacheDir: stateStore.CACHE_DIR,
   net,
