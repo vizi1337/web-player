@@ -1,0 +1,71 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install Node dependencies
+        run: npm ci
+
+      - name: Check JS syntax, zero native title=, and version alignment
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+
+          # 1. JS syntax check across server.js, lib/, public/, scripts/
+          $jsFiles = @('server.js')
+          foreach ($dir in @('lib', 'public', 'scripts')) {
+            if (Test-Path $dir) {
+              $jsFiles += (Get-ChildItem -Path $dir -Recurse -Filter '*.js' | ForEach-Object { $_.FullName })
+            }
+          }
+          foreach ($f in $jsFiles) {
+            node --check $f
+            if ($LASTEXITCODE -ne 0) { throw "Syntax error in $f" }
+          }
+          Write-Host "JS syntax OK ($($jsFiles.Count) files)"
+
+          # 2. Zero native title= attributes in public/**
+          $hits = Select-String -Path (Get-ChildItem -Path public -Recurse -Include '*.html','*.js') -Pattern '\btitle\s*='
+          if ($hits) {
+            $hits | ForEach-Object { Write-Host $_.ToString() }
+            throw "Found native title= attributes in public/**"
+          }
+          Write-Host "Zero native title= attributes OK"
+
+          # 3. Version alignment (package.json = tauri.conf.json = Cargo.toml)
+          $pkgVer = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          $tauriVer = (Get-Content src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version
+          $cargoTxt = Get-Content src-tauri/Cargo.toml -Raw
+          $cargoVer = if ($cargoTxt -match '(?m)^version\s*=\s*"([^"]+)"') { $Matches[1] } else { '' }
+          if (-not $pkgVer -or $pkgVer -ne $tauriVer -or $pkgVer -ne $cargoVer) {
+            throw "Version mismatch: package.json=$pkgVer, tauri.conf.json=$tauriVer, Cargo.toml=$cargoVer"
+          }
+          Write-Host "Version alignment OK ($pkgVer)"
+
+      - name: Setup Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo dependencies
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> target
+
+      - name: Rust cargo check
+        working-directory: src-tauri
+        run: cargo check
