@@ -207,14 +207,17 @@ export function GrainientBackdrop({
     );
     io.observe(host);
 
+    let lastNow = performance.now();
     const draw = (now: number) => {
       if (!visible) {
         rafId = null;
         return;
       }
-      mouse.x += (mouse.tx - mouse.x) * 0.04;
-      mouse.y += (mouse.ty - mouse.y) * 0.04;
-      darkSmooth += (darkTargetRef.current - darkSmooth) * 0.08;
+      const dt = Math.min(0.05, Math.max(0.004, (now - lastNow) / 1000));
+      lastNow = now;
+      mouse.x += (mouse.tx - mouse.x) * Math.min(1, dt * 3.5);
+      mouse.y += (mouse.ty - mouse.y) * Math.min(1, dt * 3.5);
+      darkSmooth += (darkTargetRef.current - darkSmooth) * (1 - Math.exp(-dt * 9));
 
       const elapsed = reduced ? 12.0 : (now - t0) * 0.001 + 12.0;
       gl.uniform1f(uTime, elapsed);

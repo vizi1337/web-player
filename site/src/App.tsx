@@ -309,7 +309,7 @@ export default function App() {
         {/* HERO — Liquid Grainient Atmosphere + Living Corner Spider-Web + Editorial Typography */}
         <section
           ref={heroRef}
-          className="relative flex min-h-[92vh] items-end overflow-hidden pt-28 pb-16 sm:pb-24"
+          className="relative flex min-h-[70vh] items-center overflow-hidden pt-28 pb-12 sm:min-h-[74vh] sm:pt-32 sm:pb-16"
         >
           <GrainientBackdrop isDark={isDark} containerRef={heroRef} />
           <SilkWebCanvas isDark={isDark} containerRef={heroRef} />
@@ -331,7 +331,7 @@ export default function App() {
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.22, duration: 0.8, ease: [0.19, 1, 0.22, 1] }}
-              className="mt-10 flex flex-col gap-7 sm:mt-12 md:flex-row md:items-end md:justify-between"
+              className="mt-8 flex flex-col gap-6 sm:mt-10 md:flex-row md:items-end md:justify-between"
             >
               <p className="max-w-md text-[16px] leading-[1.65] text-foreground/72">
                 SoundCloud, каталог Spotify и Deezer, локальные FLAC и паутина рекомендаций{' '}
@@ -359,7 +359,7 @@ export default function App() {
         </section>
 
         {/* PRODUCT STAGE — Adaptive Color Aura + 3D ContainerScroll + FloatingDock */}
-        <section id="screens" className="relative py-16 sm:py-28">
+        <section id="screens" className="relative pt-4 pb-16 sm:pt-8 sm:pb-24">
           {/* Smooth Screen-Reactive Ambient Bloom */}
           <motion.div
             key={`${activeScreen.id}-${isDark ? 'd' : 'l'}`}

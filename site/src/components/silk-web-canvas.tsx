@@ -1,7 +1,8 @@
 import React, { useEffect, useRef } from 'react';
 
-// Signature Living Physics Corner Spider-Web Canvas (mirrors docs/logo.png geometry)
-// Weaves stroke-by-stroke on load, bends & glows along displaced threads under pointer, plucks on click.
+// Sculptural Corner Spider-Web Canvas (faithful to docs/logo.png curves & proportions)
+// Anchored flush into the top-right corner, smooth curved spokes, deep catenary scallops,
+// tapered silk weights, soft dual-pass sheen, and elastic spring physics on hover/click.
 export function SilkWebCanvas({
   isDark,
   containerRef
@@ -22,8 +23,9 @@ export function SilkWebCanvas({
     if (!ctx) return;
 
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const SPOKES = 7;
-    const RINGS = 6;
+    // Faithful to logo.png: 5 clean spokes (top edge, 3 inner diagonals, right edge) & 5 graceful rings
+    const SPOKES = 6;
+    const RINGS = 5;
 
     interface Vertex {
       bx: number;
@@ -34,14 +36,16 @@ export function SilkWebCanvas({
       vy: number;
       energy: number;
       angle: number;
+      ringFrac: number;
     }
 
     let width = 0;
     let height = 0;
     let originX = 0;
     let originY = 0;
+    let maxRadius = 0;
     let mesh: Vertex[][] = [];
-    const ripples: Array<{ x: number; y: number; r: number; maxR: number; alpha: number }> = [];
+    const waves: Array<{ t: number; speed: number; strength: number; spokeHint: number }> = [];
     let weaveProgress = reduced ? 1 : 0;
     const pointer = { x: -9999, y: -9999, vx: 0, vy: 0, active: false };
     let visible = true;
@@ -51,51 +55,67 @@ export function SilkWebCanvas({
     const buildMesh = () => {
       const rect = host.getBoundingClientRect();
       width = rect.width || window.innerWidth;
-      height = rect.height || 760;
+      height = rect.height || 660;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      originX = width - (width < 720 ? 10 : 22);
-      originY = width < 720 ? 54 : 18;
-      const maxRadius = width < 720 ? Math.min(width * 0.9, 340) : Math.min(width * 0.62, 740);
+      // Flush into the exact top-right architectural corner
+      originX = width + 4;
+      originY = -4;
+      maxRadius =
+        width < 640
+          ? Math.min(width * 0.88, 330)
+          : Math.min(width * 0.48, height * 0.94, 620);
 
-      const startAngle = Math.PI * 1.02;
-      const endAngle = Math.PI * 0.48;
+      // Slightly asymmetric organic spoke distribution (wider inner bays like hand-drawn web)
+      const spokeFracs = [0.02, 0.21, 0.41, 0.61, 0.81, 0.985];
+      const startAngle = Math.PI * 0.985;
+      const endAngle = Math.PI * 0.515;
+      // Exponential ring spacing: tighter near the corner hub, airy and sweeping toward the edge
+      const ringFracs = [0.22, 0.39, 0.58, 0.79, 1.0];
+
       mesh = [];
-
       for (let r = 0; r < RINGS; r++) {
-        const frac = (r + 1) / RINGS;
-        const radius = maxRadius * Math.pow(frac, 1.08);
+        const ringFrac = ringFracs[r];
+        const baseRad = maxRadius * ringFrac;
         const row: Vertex[] = [];
         for (let s = 0; s < SPOKES; s++) {
-          const t = s / (SPOKES - 1);
-          const angle = startAngle + (endAngle - startAngle) * t;
+          const angle = startAngle + (endAngle - startAngle) * spokeFracs[s];
+          // Subtle organic radial variation so the outer contour feels alive, not compass-drawn
+          const organic = 1 + Math.sin(s * 2.1 + r * 0.9) * 0.025;
+          const radius = baseRad * organic;
           const bx = originX + Math.cos(angle) * radius;
           const by = originY + Math.sin(angle) * radius;
-          row.push({ bx, by, x: bx, y: by, vx: 0, vy: 0, energy: 0, angle });
+          row.push({ bx, by, x: bx, y: by, vx: 0, vy: 0, energy: 0, angle, ringFrac });
         }
         mesh.push(row);
       }
     };
 
-    const pluck = (px: number, py: number, strength = 210, rad = 260) => {
+    const pluck = (px: number, py: number, strength = 220, rad = 280) => {
+      let closestSpoke = 2;
+      let bestDist = Infinity;
       for (let r = 0; r < RINGS; r++) {
         for (let s = 0; s < SPOKES; s++) {
           const v = mesh[r][s];
           const dx = v.x - px;
           const dy = v.y - py;
           const dist = Math.hypot(dx, dy);
+          if (dist < bestDist) {
+            bestDist = dist;
+            closestSpoke = s;
+          }
           if (dist > 1 && dist < rad) {
-            const f = Math.pow(1 - dist / rad, 1.5);
+            const f = Math.pow(1 - dist / rad, 1.45);
             v.vx += (dx / dist) * strength * f;
             v.vy += (dy / dist) * strength * f;
-            v.energy = Math.min(1, v.energy + f * 0.95);
+            v.energy = Math.min(1, v.energy + f * 1.0);
           }
         }
       }
-      ripples.push({ x: px, y: py, r: 12, maxR: rad * 1.2, alpha: 0.42 });
+      waves.push({ t: 0, speed: 1.55, strength: 0.95, spokeHint: closestSpoke });
     };
 
     const onMove = (e: PointerEvent) => {
@@ -103,21 +123,22 @@ export function SilkWebCanvas({
       const nx = e.clientX - rect.left;
       const ny = e.clientY - rect.top;
       if (pointer.active) {
-        pointer.vx = Math.max(-44, Math.min(44, nx - pointer.x));
-        pointer.vy = Math.max(-44, Math.min(44, ny - pointer.y));
+        pointer.vx = Math.max(-36, Math.min(36, nx - pointer.x));
+        pointer.vy = Math.max(-36, Math.min(36, ny - pointer.y));
         const spd = Math.hypot(pointer.vx, pointer.vy);
-        if (spd > 0.6) {
-          const influence = 215;
-          for (let r = 0; r < RINGS; r++) {
-            for (let s = 0; s < SPOKES; s++) {
-              const v = mesh[r][s];
-              const d = Math.hypot(v.x - nx, v.y - ny);
-              if (d < influence) {
-                const f = Math.pow(1 - d / influence, 1.65);
-                v.vx += pointer.vx * f * 2.5;
-                v.vy += pointer.vy * f * 2.5;
-                v.energy = Math.min(1, v.energy + f * Math.min(1, spd / 14));
-              }
+        const influence = 230;
+        for (let r = 0; r < RINGS; r++) {
+          for (let s = 0; s < SPOKES; s++) {
+            const v = mesh[r][s];
+            const dx = nx - v.x;
+            const dy = ny - v.y;
+            const d = Math.hypot(dx, dy);
+            if (d < influence) {
+              const f = Math.pow(1 - d / influence, 1.75);
+              // Elastic silk clings slightly toward pointer + carries cursor velocity
+              v.vx += (pointer.vx * 2.2 + dx * 0.22) * f;
+              v.vy += (pointer.vy * 2.2 + dy * 0.22) * f;
+              v.energy = Math.min(1, v.energy + f * Math.min(1, 0.25 + spd / 16));
             }
           }
         }
@@ -153,6 +174,28 @@ export function SilkWebCanvas({
     );
     io.observe(host);
 
+    const drawSmoothSpoke = (pts: Array<{ x: number; y: number }>, progress: number) => {
+      if (pts.length < 2 || progress <= 0.005) return;
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x, pts[0].y);
+      if (progress < 0.999) {
+        const last = pts[pts.length - 1];
+        ctx.lineTo(
+          pts[0].x + (last.x - pts[0].x) * progress,
+          pts[0].y + (last.y - pts[0].y) * progress
+        );
+        return;
+      }
+      // Smooth Catmull-style quadratic spline through displaced vertices (never sharp kinks!)
+      for (let i = 1; i < pts.length - 1; i++) {
+        const midX = (pts[i].x + pts[i + 1].x) * 0.5;
+        const midY = (pts[i].y + pts[i + 1].y) * 0.5;
+        ctx.quadraticCurveTo(pts[i].x, pts[i].y, midX, midY);
+      }
+      const tail = pts[pts.length - 1];
+      ctx.lineTo(tail.x, tail.y);
+    };
+
     const render = (now: number) => {
       if (!visible) {
         rafId = null;
@@ -161,61 +204,109 @@ export function SilkWebCanvas({
       const dt = Math.min(0.032, Math.max(0.004, (now - lastTs) / 1000));
       lastTs = now;
 
-      if (weaveProgress < 1) weaveProgress = Math.min(1, weaveProgress + dt * 0.8);
+      if (weaveProgress < 1) weaveProgress = Math.min(1, weaveProgress + dt * 0.72);
       const easeOut = (t: number) => 1 - Math.pow(1 - Math.max(0, Math.min(1, t)), 3);
-      const spokeT = easeOut(weaveProgress * 1.45);
-      const breath = reduced ? 0 : Math.sin(now * 0.0011) * 2.2;
+      const spokeT = easeOut(weaveProgress * 1.4);
 
+      // Update silk waves radiating across rings on click
+      for (let i = waves.length - 1; i >= 0; i--) {
+        waves[i].t += dt * waves[i].speed;
+        waves[i].strength = Math.max(0, waves[i].strength - dt * 0.85);
+        if (waves[i].t > 1.35 || waves[i].strength <= 0.01) waves.splice(i, 1);
+      }
+
+      // Gentle wind sway + spring physics
       for (let r = 0; r < RINGS; r++) {
         for (let s = 0; s < SPOKES; s++) {
           const v = mesh[r][s];
-          const tx = v.bx + Math.cos(v.angle) * breath * ((r + 1) / RINGS);
-          const ty = v.by + Math.sin(v.angle) * breath * ((r + 1) / RINGS);
-          v.vx += ((tx - v.x) * 68 - v.vx * 5.4) * dt;
-          v.vy += ((ty - v.y) * 68 - v.vy * 5.4) * dt;
+          const windX = reduced ? 0 : Math.sin(now * 0.00075 + r * 0.7 + s * 0.5) * 2.8 * v.ringFrac;
+          const windY = reduced ? 0 : Math.cos(now * 0.00062 + r * 0.5 + s * 0.8) * 2.2 * v.ringFrac;
+          const tx = v.bx + windX;
+          const ty = v.by + windY;
+
+          // Spring stiffness slightly looser on outer rings for authentic silk elasticity
+          const k = 74 - v.ringFrac * 24;
+          const damp = 5.2;
+          v.vx += ((tx - v.x) * k - v.vx * damp) * dt;
+          v.vy += ((ty - v.y) * k - v.vy * damp) * dt;
           v.x += v.vx * dt;
           v.y += v.vy * dt;
-          v.energy = Math.max(0, v.energy - dt * 1.3);
+          v.energy = Math.max(0, v.energy - dt * 1.15);
+
+          // Inject subtle pulse from active click wave
+          for (const w of waves) {
+            const band = Math.exp(-Math.pow((v.ringFrac - w.t) * 6.5, 2));
+            if (band > 0.08) {
+              v.energy = Math.min(1, v.energy + band * w.strength * dt * 4.2);
+            }
+          }
         }
       }
 
       const dark = isDarkRef.current;
-      const baseRgb = dark ? [245, 242, 235] : [20, 18, 16];
-      const accentRgb = dark ? [229, 122, 79] : [196, 85, 45];
+      const baseRgb = dark ? [245, 240, 232] : [22, 19, 17];
+      const emberRgb = dark ? [232, 126, 82] : [196, 85, 45];
       const mixColor = (e: number, alpha: number) => {
-        const k = Math.min(1, e * 1.15);
-        const r = Math.round(baseRgb[0] + (accentRgb[0] - baseRgb[0]) * k);
-        const g = Math.round(baseRgb[1] + (accentRgb[1] - baseRgb[1]) * k);
-        const b = Math.round(baseRgb[2] + (accentRgb[2] - baseRgb[2]) * k);
-        return `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(3)})`;
+        const m = Math.min(1, e * 1.2);
+        const r = Math.round(baseRgb[0] + (emberRgb[0] - baseRgb[0]) * m);
+        const g = Math.round(baseRgb[1] + (emberRgb[1] - baseRgb[1]) * m);
+        const b = Math.round(baseRgb[2] + (emberRgb[2] - baseRgb[2]) * m);
+        return `rgba(${r}, ${g}, ${b}, ${Math.min(1, alpha).toFixed(3)})`;
       };
+
       ctx.clearRect(0, 0, width, height);
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
 
-      // Spokes
+      // 1. Sculptural Curved Spokes (with radial gradient fade toward tips)
       for (let s = 0; s < SPOKES; s++) {
-        const isEdge = s === 0 || s === SPOKES - 1;
-        const outer = mesh[RINGS - 1][s];
-        const energy = mesh.reduce((acc, row) => Math.max(acc, row[s].energy), 0);
-
-        ctx.beginPath();
-        ctx.moveTo(originX, originY);
-        if (spokeT >= 0.999) {
-          for (let r = 0; r < RINGS; r++) ctx.lineTo(mesh[r][s].x, mesh[r][s].y);
-        } else {
-          ctx.lineTo(originX + (outer.x - originX) * spokeT, originY + (outer.y - originY) * spokeT);
+        const isFrame = s === 0 || s === SPOKES - 1;
+        const pts: Array<{ x: number; y: number }> = [{ x: originX, y: originY }];
+        let maxE = 0;
+        for (let r = 0; r < RINGS; r++) {
+          const v = mesh[r][s];
+          pts.push({ x: v.x, y: v.y });
+          if (v.energy > maxE) maxE = v.energy;
         }
-        const baseA = isEdge ? (dark ? 0.36 : 0.42) : (dark ? 0.16 : 0.21);
-        ctx.strokeStyle = mixColor(energy, baseA + energy * 0.52);
-        ctx.lineWidth = (isEdge ? 2.2 : 1.25) + energy * 1.25;
+        // Extend delicate silk tail slightly past the outermost ring like a real anchored web
+        const last = mesh[RINGS - 1][s];
+        const tailLen = isFrame ? 36 : 24;
+        const tailX = last.x + Math.cos(last.angle) * tailLen;
+        const tailY = last.y + Math.sin(last.angle) * tailLen;
+        pts.push({ x: tailX, y: tailY });
+
+        const grad = ctx.createLinearGradient(originX, originY, tailX, tailY);
+        const hubAlpha = isFrame ? (dark ? 0.36 : 0.42) : (dark ? 0.28 : 0.32);
+        const midAlpha = isFrame ? (dark ? 0.24 : 0.28) : (dark ? 0.16 : 0.20);
+        grad.addColorStop(0, mixColor(maxE * 0.6, hubAlpha + maxE * 0.42));
+        grad.addColorStop(0.74, mixColor(maxE, midAlpha + maxE * 0.46));
+        grad.addColorStop(1, mixColor(maxE, 0));
+
+        // Soft luminous ember halo when plucked/hovered
+        if (maxE > 0.08) {
+          drawSmoothSpoke(pts, spokeT);
+          ctx.strokeStyle = mixColor(1, maxE * (dark ? 0.22 : 0.14));
+          ctx.lineWidth = (isFrame ? 6.5 : 5) + maxE * 2;
+          ctx.stroke();
+        }
+
+        drawSmoothSpoke(pts, spokeT);
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = (isFrame ? 1.85 : 1.25) + maxE * 0.9;
         ctx.stroke();
       }
 
-      // Catenary Silk Arcs
+      // 2. Deep Scalloped Catenary Silk Arcs (signature docs/logo.png silhouette)
       for (let r = 0; r < RINGS; r++) {
-        const ringT = easeOut((weaveProgress - (0.2 + (r / RINGS) * 0.46)) / 0.36);
+        const ringT = easeOut((weaveProgress - (0.16 + (r / RINGS) * 0.48)) / 0.36);
         if (ringT <= 0.005) continue;
+
+        const isOuter = r === RINGS - 1;
+        // Deeper graceful scallop inward toward corner hub (0.28 gives unmistakable organic silk sag)
+        const sag = 0.27 + (r / RINGS) * 0.05;
+        // Taper weight gracefully from confident inner arcs to delicate outer gossamer
+        const baseWidth = isOuter ? 1.05 : 1.55 - r * 0.11;
+        const baseAlpha = (dark ? 0.25 : 0.29) * (1 - r * 0.12);
 
         for (let s = 0; s < SPOKES - 1; s++) {
           const segP = Math.max(0, Math.min(1, ringT * (SPOKES - 1) - s));
@@ -225,55 +316,51 @@ export function SilkWebCanvas({
           const b = mesh[r][s + 1];
           const mx = (a.x + b.x) * 0.5;
           const my = (a.y + b.y) * 0.5;
-          const cx = mx + (originX - mx) * 0.14;
-          const cy = my + (originY - my) * 0.14;
+          const cx = mx + (originX - mx) * sag;
+          const cy = my + (originY - my) * sag;
           const energy = Math.max(a.energy, b.energy);
 
-          ctx.beginPath();
-          ctx.moveTo(a.x, a.y);
-          if (segP >= 0.995) {
-            ctx.quadraticCurveTo(cx, cy, b.x, b.y);
-          } else {
-            const t = segP;
-            const qx = (1 - t) * (1 - t) * a.x + 2 * (1 - t) * t * cx + t * t * b.x;
-            const qy = (1 - t) * (1 - t) * a.y + 2 * (1 - t) * t * cy + t * t * b.y;
-            ctx.quadraticCurveTo(a.x + (cx - a.x) * t, a.y + (cy - a.y) * t, qx, qy);
+          const traceArc = () => {
+            ctx.beginPath();
+            ctx.moveTo(a.x, a.y);
+            if (segP >= 0.995) {
+              ctx.quadraticCurveTo(cx, cy, b.x, b.y);
+            } else {
+              const t = segP;
+              const qx = (1 - t) * (1 - t) * a.x + 2 * (1 - t) * t * cx + t * t * b.x;
+              const qy = (1 - t) * (1 - t) * a.y + 2 * (1 - t) * t * cy + t * t * b.y;
+              ctx.quadraticCurveTo(a.x + (cx - a.x) * t, a.y + (cy - a.y) * t, qx, qy);
+            }
+          };
+
+          // Dual-pass silk glow on energized segments
+          if (energy > 0.08) {
+            traceArc();
+            ctx.strokeStyle = mixColor(1, energy * (dark ? 0.24 : 0.14));
+            ctx.lineWidth = baseWidth + 4.5;
+            ctx.stroke();
           }
-          const alpha = (dark ? 0.18 : 0.23) * (1 - r * 0.06) + energy * 0.54;
-          ctx.strokeStyle = mixColor(energy, alpha);
-          ctx.lineWidth = (r === RINGS - 1 ? 1.05 : 1.35) + energy * 1.15;
+
+          traceArc();
+          ctx.strokeStyle = mixColor(energy, baseAlpha + energy * 0.56);
+          ctx.lineWidth = baseWidth + energy * 0.95;
           ctx.stroke();
         }
       }
 
-      // Dew Intersection Dots
-      if (weaveProgress > 0.6) {
-        const fade = Math.min(1, (weaveProgress - 0.6) / 0.4);
+      // 3. Whisper-fine Specular Dew Glints (ONLY appear softly where strands catch energy)
+      if (weaveProgress > 0.72) {
+        const fade = Math.min(1, (weaveProgress - 0.72) / 0.28);
         for (let r = 0; r < RINGS - 1; r++) {
           for (let s = 1; s < SPOKES - 1; s++) {
             const v = mesh[r][s];
+            if (v.energy < 0.06) continue;
             ctx.beginPath();
-            ctx.arc(v.x, v.y, 1.7 + v.energy * 2.4, 0, Math.PI * 2);
-            ctx.fillStyle = mixColor(v.energy, (0.18 + v.energy * 0.72) * fade);
+            ctx.arc(v.x, v.y, 1.3 + v.energy * 2.1, 0, Math.PI * 2);
+            ctx.fillStyle = mixColor(1, v.energy * 0.85 * fade);
             ctx.fill();
           }
         }
-      }
-
-      // Pluck Ripples
-      for (let i = ripples.length - 1; i >= 0; i--) {
-        const rp = ripples[i];
-        rp.r += dt * 310;
-        rp.alpha -= dt * 0.68;
-        if (rp.alpha <= 0 || rp.r >= rp.maxR) {
-          ripples.splice(i, 1);
-          continue;
-        }
-        ctx.beginPath();
-        ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
-        ctx.strokeStyle = mixColor(0.85, rp.alpha);
-        ctx.lineWidth = 1.1;
-        ctx.stroke();
       }
 
       rafId = requestAnimationFrame(render);
