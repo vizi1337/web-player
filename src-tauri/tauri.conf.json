@@ -1,0 +1,42 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "WEB",
+  "version": "0.3.0",
+  "identifier": "com.web.music",
+  "build": {
+    "beforeDevCommand": "node server.js",
+    "devUrl": "http://127.0.0.1:3000",
+    "frontendDist": "../public"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "title": "WEB",
+        "url": "http://127.0.0.1:3000",
+        "width": 1280,
+        "height": 820,
+        "minWidth": 940,
+        "minHeight": 620,
+        "decorations": false,
+        "dragDropEnabled": true,
+        "zoomHotkeysEnabled": false,
+        "backgroundColor": "#08080a",
+        "center": true
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self' http://127.0.0.1:3000 tauri: http://tauri.localhost asset: http://asset.localhost; script-src 'self' 'unsafe-inline' http://127.0.0.1:3000 https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' http://127.0.0.1:3000 https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' http://127.0.0.1:3000 data: blob: https: http:; media-src 'self' http://127.0.0.1:3000 blob: data: https: http:; connect-src 'self' http://127.0.0.1:3000 ws://127.0.0.1:3000 ipc: http://ipc.localhost tauri: http://tauri.localhost; worker-src 'self' blob: http://127.0.0.1:3000;"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.ico"
+    ]
+  }
+}

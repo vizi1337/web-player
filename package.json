@@ -1,0 +1,17 @@
+{
+  "name": "vanta-music",
+  "version": "0.3.0",
+  "description": "Minimalist Tauri desktop music player with SoundCloud & Spotify parsing",
+  "scripts": {
+    "dev": "tauri dev",
+    "build": "tauri build",
+    "web": "node server.js",
+    "test": "node scripts/smoke-test.js"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.5.0"
+  },
+  "dependencies": {
+    "youtubei.js": "^18.3.0"
+  }
+}

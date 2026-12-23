@@ -1,0 +1,974 @@
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #070709;
+  --frame: #0b0b0e;
+  --glass: rgba(18, 18, 22, 0.72);
+  --glass-strong: rgba(15, 15, 18, 0.86);
+  --text: #f5f5f7;
+  --muted: rgba(245, 245, 247, 0.56);
+  --dim: rgba(245, 245, 247, 0.34);
+  --accent: #b877ed;
+  --hairline: rgba(255, 255, 255, 0.08);
+}
+
+html, body {
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  background: #050507;
+  color: var(--text);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+#root {
+  position: relative;
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  background: #050507;
+}
+
+/* Fullscreen Live WebGL2 Background Canvas */
+#bgCanvas {
+  position: absolute;
+  inset: 0;
+  width: 1920px;
+  height: 1080px;
+  display: block;
+  z-index: 1;
+}
+
+.vignette-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: radial-gradient(ellipse 82% 78% at 50% 50%, rgba(0, 0, 0, 0.04) 0%, rgba(0, 0, 0, 0.48) 100%);
+}
+
+/* Shared Scene Layer */
+.scene {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  opacity: 0;
+  pointer-events: none;
+  will-change: opacity, transform;
+}
+
+/* Minimalist Editorial Eyebrow / Caption Bar */
+.scene-kicker {
+  position: absolute;
+  top: 44px;
+  left: 64px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  z-index: 30;
+}
+.kicker-pill {
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(16, 16, 20, 0.66);
+  backdrop-filter: blur(22px);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.88);
+}
+.kicker-sub {
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.56);
+  font-weight: 400;
+}
+
+/* =====================================================================
+   ACT 1: INTRO — WEB SPIDERWEB WEAVING -> CLEAN REVEAL
+   ===================================================================== */
+#sceneIntro {
+  background: #050507;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 40;
+}
+.intro-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+}
+.intro-web-svg {
+  width: 240px;
+  height: 240px;
+  overflow: visible;
+}
+.intro-wordmark {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.intro-title {
+  font-size: 72px;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  color: #ffffff;
+  line-height: 1;
+}
+.intro-ver {
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.52);
+}
+
+/* =====================================================================
+   AUTHENTIC WEB DESKTOP WINDOW SHELL (USED IN ACT 2 & ACT 7)
+   ===================================================================== */
+.app-window {
+  position: absolute;
+  left: 110px;
+  top: 78px;
+  width: 1700px;
+  height: 924px;
+  border-radius: 22px;
+  background: var(--win-frame, #09090c);
+  box-shadow: 0 42px 110px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  color: var(--win-text, #f5f5f7);
+}
+.win-titlebar {
+  height: 44px;
+  padding: 0 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+.win-brand-dot {
+  width: 24px;
+  height: 24px;
+  opacity: 0.9;
+}
+.win-lights {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+}
+.win-light {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+.win-light.y { background: #e8b84b; }
+.win-light.g { background: #4ec16c; }
+.win-light.r { background: #e65d57; }
+
+.win-body {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+  padding: 0 14px 12px 12px;
+  gap: 12px;
+}
+.win-rail {
+  width: 62px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px 0;
+  gap: 14px;
+  flex-shrink: 0;
+}
+.rail-ico {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--win-muted, rgba(255,255,255,0.48));
+}
+.rail-ico.active {
+  background: var(--win-pill, rgba(255,255,255,0.12));
+  color: var(--win-text, #fff);
+}
+.win-stage {
+  position: relative;
+  flex: 1;
+  border-radius: 18px;
+  background: var(--win-stage-bg, rgba(16, 16, 20, 0.72));
+  overflow: hidden;
+  padding: 28px 34px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+/* Search UI inside Act 2 */
+.search-bar-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.search-input-box {
+  flex: 1;
+  max-width: 580px;
+  height: 48px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.07);
+  backdrop-filter: blur(22px);
+  display: flex;
+  align-items: center;
+  padding: 0 18px;
+  gap: 12px;
+  font-size: 16px;
+  color: #fff;
+}
+.src-pills {
+  display: flex;
+  gap: 6px;
+  padding: 5px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.06);
+}
+.src-pill {
+  width: 44px;
+  height: 38px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.52;
+}
+.src-pill.active {
+  background: rgba(255, 255, 255, 0.14);
+  opacity: 1;
+}
+
+.search-grid {
+  display: grid;
+  grid-template-columns: 380px 1fr;
+  gap: 28px;
+  align-items: start;
+}
+.top-result-card {
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.055);
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.top-res-art {
+  width: 118px;
+  height: 118px;
+  border-radius: 14px;
+  object-fit: cover;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45);
+}
+.top-res-title {
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+.top-res-sub {
+  font-size: 15px;
+  color: var(--muted);
+}
+
+.track-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.t-row {
+  display: grid;
+  grid-template-columns: 50px 1fr 120px 64px;
+  align-items: center;
+  gap: 14px;
+  padding: 9px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.025);
+}
+.t-row.hovered {
+  background: rgba(255, 255, 255, 0.09);
+}
+.t-row img {
+  width: 46px;
+  height: 46px;
+  border-radius: 9px;
+  object-fit: cover;
+}
+.t-row-title { font-size: 15px; font-weight: 500; }
+.t-row-artist { font-size: 13px; color: var(--muted); margin-top: 2px; }
+.t-row-dur { font-size: 13px; color: var(--dim); text-align: right; font-variant-numeric: tabular-nums; }
+
+/* Authentic Hover Mini-Cards (Track & Artist) */
+.hover-mini-card {
+  position: absolute;
+  width: 310px;
+  border-radius: 18px;
+  padding: 16px;
+  background: rgba(20, 20, 24, 0.90);
+  backdrop-filter: blur(28px);
+  box-shadow: 0 26px 64px rgba(0, 0, 0, 0.6);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  z-index: 25;
+}
+.hmc-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.hmc-art {
+  width: 60px;
+  height: 60px;
+  border-radius: 12px;
+  object-fit: cover;
+}
+.hmc-art.round { border-radius: 50%; }
+.hmc-name { font-size: 16px; font-weight: 600; }
+.hmc-sub { font-size: 13px; color: var(--muted); margin-top: 3px; }
+.hmc-actions {
+  display: flex;
+  gap: 8px;
+}
+.hmc-btn {
+  flex: 1;
+  height: 34px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.09);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 500;
+  color: #fff;
+}
+.hmc-btn.primary { background: #fff; color: #09090b; }
+
+/* Synthetic Cursor Dot */
+.demo-cursor {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.16), 0 8px 20px rgba(0,0,0,0.45);
+  z-index: 50;
+  transform: translate(-50%, -50%);
+}
+
+/* Player Dock inside Window */
+.win-dock {
+  height: 82px;
+  padding: 0 26px;
+  display: grid;
+  grid-template-columns: 360px 1fr 260px;
+  align-items: center;
+  gap: 20px;
+  background: var(--win-dock-bg, #09090c);
+  flex-shrink: 0;
+  position: relative;
+  z-index: 12;
+}
+.dock-track {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.dock-art {
+  width: 50px;
+  height: 50px;
+  border-radius: 10px;
+  object-fit: cover;
+}
+.dock-title { font-size: 15px; font-weight: 500; }
+.dock-artist { font-size: 13px; color: var(--win-muted, rgba(255,255,255,0.56)); margin-top: 2px; }
+.dock-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.dock-controls {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+.dock-play-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--win-play-bg, #fff);
+  color: var(--win-play-fg, #09090b);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.dock-bar-track {
+  width: 420px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--win-bar-bg, rgba(255,255,255,0.14));
+  overflow: hidden;
+}
+.dock-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--win-bar-fill, #fff);
+  box-shadow: 0 0 12px rgba(255, 255, 255, 0.35);
+}
+
+/* =====================================================================
+   ACT 3: 12 WEBGL2 SHADERS SHOWCASE (NOW PLAYING + COLLAPSIBLE TRAY)
+   ===================================================================== */
+#sceneShaders {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.shader-badge-top {
+  position: absolute;
+  top: 44px;
+  right: 64px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: rgba(14, 14, 18, 0.62);
+  backdrop-filter: blur(26px);
+}
+.shader-idx {
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: rgba(255, 255, 255, 0.56);
+}
+.shader-name {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: #ffffff;
+}
+.shader-swatch-dots {
+  display: flex;
+  gap: 5px;
+  margin-left: 4px;
+}
+.shader-swatch-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgba(255,255,255,0.22);
+}
+
+.np-showcase-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+  position: relative;
+}
+.np-cover-wrap {
+  position: relative;
+  width: 440px;
+  height: 440px;
+}
+.np-cover-bloom {
+  position: absolute;
+  inset: -18px;
+  width: 476px;
+  height: 476px;
+  border-radius: 36px;
+  object-fit: cover;
+  filter: blur(52px) saturate(1.45);
+  opacity: 0.55;
+  transform: scale(0.96);
+}
+.np-cover-img {
+  position: relative;
+  width: 440px;
+  height: 440px;
+  border-radius: 26px;
+  object-fit: cover;
+  box-shadow: 0 36px 90px rgba(0, 0, 0, 0.58);
+}
+.np-meta {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.np-track-title {
+  font-size: 40px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  color: #ffffff;
+  text-shadow: 0 4px 28px rgba(0, 0, 0, 0.35);
+}
+.np-track-artist {
+  font-size: 20px;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+/* Collapsible Shader Switcher Tray (matches real #npShaderDock!) */
+.np-shader-dock {
+  position: absolute;
+  bottom: 52px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: rgba(16, 16, 20, 0.64);
+  backdrop-filter: blur(26px);
+}
+.np-shader-chevron {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.10);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  flex-shrink: 0;
+}
+.np-shader-tray {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.np-shader-chip {
+  padding: 7px 13px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.62);
+}
+.np-shader-chip.active {
+  background: rgba(255, 255, 255, 0.92);
+  color: #09090b;
+}
+
+/* =====================================================================
+   ACT 4: CUSTOM BACKGROUND STUDIO (DITHER VEIL / HALFTONE / LIQUID)
+   ===================================================================== */
+#sceneCustomBg {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  padding-bottom: 68px;
+}
+.cbg-studio-panel {
+  width: 780px;
+  border-radius: 24px;
+  padding: 22px 26px;
+  background: rgba(14, 14, 18, 0.72);
+  backdrop-filter: blur(30px);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.cbg-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.cbg-title { font-size: 19px; font-weight: 600; letter-spacing: -0.02em; }
+.cbg-sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
+.cbg-pills {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.cbg-pill {
+  padding: 13px 16px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.cbg-pill.active {
+  background: rgba(255, 255, 255, 0.94);
+  color: #09090b;
+}
+.cbg-pill-name { font-size: 14px; font-weight: 600; }
+.cbg-pill-desc { font-size: 12px; opacity: 0.65; }
+
+/* =====================================================================
+   ACT 5: WEB DECK & LIVE LYRICS (VINYL <-> FULL-ART CIRCLE + KARAOKE)
+   ===================================================================== */
+#sceneDeck {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  padding: 80px 140px;
+  gap: 90px;
+}
+.deck-left {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  position: relative;
+}
+.deck-stage-box {
+  position: relative;
+  width: 440px;
+  height: 440px;
+}
+#vinylCanvas, .circle-art-disc {
+  position: absolute;
+  inset: 0;
+  width: 440px;
+  height: 440px;
+  border-radius: 50%;
+}
+.circle-art-disc {
+  object-fit: cover;
+  box-shadow: 0 32px 86px rgba(0, 0, 0, 0.56);
+}
+.deck-mode-pill {
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgba(16, 16, 20, 0.62);
+  backdrop-filter: blur(22px);
+  font-size: 13px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.lyrics-col {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+.lyrics-tools-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.l-tool-chip {
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  font-size: 13px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.72);
+}
+.l-tool-chip.active {
+  background: rgba(255, 255, 255, 0.92);
+  color: #09090b;
+}
+.lyrics-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.lyric-item {
+  font-size: 34px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.24;
+  color: rgba(255, 255, 255, 0.28);
+  transform-origin: left center;
+}
+.lyric-item.active {
+  color: #ffffff;
+  text-shadow: 0 0 32px rgba(255, 255, 255, 0.32);
+}
+.lyric-tr {
+  font-size: 18px;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.58);
+  margin-top: 6px;
+}
+
+/* =====================================================================
+   ACT 6: SILK CONSTELLATION
+   ===================================================================== */
+#sceneSilk {
+  background: rgba(7, 7, 10, 0.86);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#silkCanvas {
+  width: 1760px;
+  height: 920px;
+  display: block;
+}
+.silk-vibe-bar {
+  position: absolute;
+  bottom: 48px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(18, 18, 22, 0.78);
+  backdrop-filter: blur(26px);
+}
+.silk-chip {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.62);
+}
+.silk-chip.active {
+  background: #ffffff;
+  color: #09090b;
+}
+.silk-tip-up {
+  position: absolute;
+  bottom: calc(100% + 12px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(20, 20, 24, 0.92);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* =====================================================================
+   ACT 7: THEMES (DARK -> MILK -> LIGHT) + ATMOSPHERE (SNOW CAP & RAIN)
+   ===================================================================== */
+#themeWin {
+  transition: none;
+}
+#atmoCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 20;
+}
+.theme-settings-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  margin-top: 8px;
+}
+.theme-card {
+  border-radius: 20px;
+  padding: 24px 28px;
+  background: var(--win-card-bg, rgba(255,255,255,0.06));
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.theme-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.theme-card-title { font-size: 18px; font-weight: 600; }
+.theme-card-sub { font-size: 13.5px; color: var(--win-muted, rgba(255,255,255,0.56)); }
+.theme-swatches {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.t-swatch {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(128,128,128,0.32);
+}
+.t-swatch.dark { background: #141418; }
+.t-swatch.milk { background: #ede7dd; }
+.t-swatch.light { background: #f6f7fa; }
+.t-swatch.active {
+  box-shadow: 0 0 0 3px var(--win-swatch-ring, #fff), inset 0 0 0 1px rgba(128,128,128,0.25);
+}
+.atmo-pills {
+  display: flex;
+  gap: 10px;
+}
+.atmo-pill {
+  padding: 9px 16px;
+  border-radius: 12px;
+  font-size: 13.5px;
+  font-weight: 500;
+  background: var(--win-chip-bg, rgba(255,255,255,0.08));
+  color: var(--win-text, #fff);
+}
+.atmo-pill.active {
+  background: var(--win-play-bg, #fff);
+  color: var(--win-play-fg, #09090b);
+}
+
+/* =====================================================================
+   ACT 8: AUDIO STUDIO (8-BAND EQ + A-B TRIM TIMELINE) -> FINALE
+   ===================================================================== */
+#sceneAudioFinale {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.audio-studio-wrap {
+  display: grid;
+  grid-template-columns: 620px 560px;
+  gap: 28px;
+}
+.studio-card {
+  border-radius: 26px;
+  padding: 32px;
+  background: rgba(15, 15, 19, 0.78);
+  backdrop-filter: blur(30px);
+  box-shadow: 0 36px 96px rgba(0, 0, 0, 0.56);
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.eq-bars {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 16px;
+  height: 220px;
+  align-items: end;
+  padding: 12px 6px 0;
+}
+.eq-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  height: 100%;
+  justify-content: flex-end;
+}
+.eq-track {
+  width: 12px;
+  height: 170px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+}
+.eq-fill {
+  width: 100%;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ffffff 0%, rgba(255,255,255,0.42) 100%);
+}
+.eq-lbl {
+  font-size: 11px;
+  color: var(--dim);
+  font-variant-numeric: tabular-nums;
+}
+.eq-presets-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.eq-preset-pill {
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 500;
+  background: rgba(255, 255, 255, 0.07);
+  color: rgba(255, 255, 255, 0.72);
+}
+.eq-preset-pill.active {
+  background: #ffffff;
+  color: #09090b;
+}
+
+/* Interactive Trim / A-B Loop Visual Mini-Timeline */
+.ab-timeline-box {
+  position: relative;
+  height: 74px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.05);
+  overflow: hidden;
+  margin-top: 8px;
+}
+.ab-wave-bars {
+  position: absolute;
+  inset: 14px 12px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.ab-wbar {
+  flex: 1;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
+}
+.ab-loop-region {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: rgba(184, 119, 237, 0.24);
+  border-left: 3px solid #ffffff;
+  border-right: 3px solid #ffffff;
+}
+.ab-playhead {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2.5px;
+  background: #ffffff;
+  box-shadow: 0 0 12px rgba(255, 255, 255, 0.9);
+}
+
+/* Finale Clean End-Slate */
+#sceneFinale {
+  background: #050507;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  z-index: 45;
+}
+.finale-logo {
+  width: 112px;
+  height: 112px;
+}
+.finale-brand {
+  font-size: 84px;
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  color: #ffffff;
+  line-height: 1;
+}
+.finale-sub {
+  font-size: 20px;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  color: rgba(255, 255, 255, 0.56);
+}

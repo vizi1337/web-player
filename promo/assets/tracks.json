@@ -1,0 +1,377 @@
+{
+  "bgTrack": {
+    "id": "sp:0lDGR1RbAWumzMutg4WU7A",
+    "rawId": "0lDGR1RbAWumzMutg4WU7A",
+    "source": "spotify",
+    "title": "день рождения",
+    "artist": "g1xecat",
+    "artistId": "sp:6wUWFoRKcaAL53ocTUkSnR",
+    "artwork": "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e028605818c4e28e02470b07219",
+    "duration": 101,
+    "previewUrl": "https://p.scdn.co/mp3-preview/fd1302ce73eef2f414d56571f735fb0b870fd5eb",
+    "spotifyUrl": "https://open.spotify.com/track/0lDGR1RbAWumzMutg4WU7A"
+  },
+  "bgAudioLoop": "assets/audio/bg-loop-64s.m4a",
+  "tracks": [
+    {
+      "index": 1,
+      "artist": "dontneedaglory",
+      "title": "Компромат",
+      "duration": 168,
+      "coverFile": "assets/covers/track-01.jpg",
+      "source": "spotify",
+      "palette": [
+        [
+          59,
+          48,
+          108
+        ],
+        [
+          184,
+          119,
+          237
+        ],
+        [
+          254,
+          253,
+          254
+        ]
+      ],
+      "domHue": 273,
+      "domSat": 0.5,
+      "shader": "grainient",
+      "shaderLabel": "Grainient",
+      "order": 1
+    },
+    {
+      "index": 5,
+      "artist": "ONDA ANDAR",
+      "title": "suomi mania",
+      "duration": 119,
+      "coverFile": "assets/covers/track-05.jpg",
+      "source": "spotify",
+      "palette": [
+        [
+          8,
+          40,
+          67
+        ],
+        [
+          3,
+          135,
+          185
+        ],
+        [
+          55,
+          146,
+          197
+        ]
+      ],
+      "domHue": 196,
+      "domSat": 0.98,
+      "shader": "aurora",
+      "shaderLabel": "Aurora",
+      "order": 2
+    },
+    {
+      "index": 6,
+      "artist": "AQUAKEY",
+      "title": "No Trust",
+      "duration": 183,
+      "coverFile": "assets/covers/track-06.jpg",
+      "source": "spotify",
+      "palette": [
+        [
+          25,
+          17,
+          17
+        ],
+        [
+          243,
+          166,
+          120
+        ],
+        [
+          217,
+          201,
+          88
+        ]
+      ],
+      "domHue": 53,
+      "domSat": 0.59,
+      "shader": "heatwave",
+      "shaderLabel": "Heatwave",
+      "order": 3
+    },
+    {
+      "index": 2,
+      "artist": "Автоспорт",
+      "title": "Пятый день недели",
+      "duration": 116,
+      "coverFile": "assets/covers/track-02.jpg",
+      "source": "spotify",
+      "palette": [
+        [
+          25,
+          26,
+          24
+        ],
+        [
+          102,
+          103,
+          89
+        ],
+        [
+          134,
+          136,
+          123
+        ]
+      ],
+      "domHue": 64,
+      "domSat": 0.14,
+      "shader": "dither",
+      "shaderLabel": "Dither",
+      "order": 4
+    },
+    {
+      "index": 3,
+      "artist": "Poshlaya Molly",
+      "title": "Ханнамонтана",
+      "duration": 191,
+      "coverFile": "assets/covers/track-03.jpg",
+      "source": "spotify",
+      "palette": [
+        [
+          112,
+          8,
+          53
+        ],
+        [
+          195,
+          108,
+          110
+        ],
+        [
+          183,
+          225,
+          211
+        ]
+      ],
+      "domHue": 359,
+      "domSat": 0.45,
+      "shader": "iridescence",
+      "shaderLabel": "Iridescence",
+      "order": 5
+    },
+    {
+      "index": 4,
+      "artist": "ONDA ANDAR",
+      "title": "cachalot",
+      "duration": 121,
+      "coverFile": "assets/covers/track-04.jpg",
+      "source": "spotify",
+      "palette": [
+        [
+          11,
+          17,
+          24
+        ],
+        [
+          106,
+          86,
+          75
+        ],
+        [
+          182,
+          131,
+          123
+        ]
+      ],
+      "domHue": 8,
+      "domSat": 0.32,
+      "shader": "microslats",
+      "shaderLabel": "Micro Slats",
+      "order": 6
+    },
+    {
+      "index": 9,
+      "artist": "Sqwore",
+      "title": "Звезда упала",
+      "duration": 95,
+      "coverFile": "assets/covers/track-09.jpg",
+      "source": "spotify",
+      "palette": [
+        [
+          9,
+          46,
+          75
+        ],
+        [
+          41,
+          152,
+          197
+        ],
+        [
+          59,
+          197,
+          216
+        ]
+      ],
+      "domHue": 197,
+      "domSat": 0.79,
+      "shader": "shapewaves",
+      "shaderLabel": "Shape Waves",
+      "order": 7
+    },
+    {
+      "index": 10,
+      "artist": "Heronwater",
+      "title": "Зависим",
+      "duration": 172,
+      "coverFile": "assets/covers/track-10.jpg",
+      "source": "spotify",
+      "palette": [
+        [
+          8,
+          8,
+          8
+        ],
+        [
+          249,
+          52,
+          27
+        ],
+        [
+          215,
+          153,
+          105
+        ]
+      ],
+      "domHue": 7,
+      "domSat": 0.89,
+      "shader": "pixel-blast",
+      "shaderLabel": "Pixel Blast",
+      "order": 8
+    },
+    {
+      "index": 7,
+      "artist": "benjamingotbenz",
+      "title": "¥$£ Luv",
+      "duration": 118,
+      "coverFile": "assets/covers/track-07.jpg",
+      "source": "spotify",
+      "palette": [
+        [
+          8,
+          8,
+          8
+        ],
+        [
+          8,
+          27,
+          55
+        ],
+        [
+          28,
+          106,
+          184
+        ]
+      ],
+      "domHue": 216,
+      "domSat": 0.85,
+      "shader": "side-rays",
+      "shaderLabel": "Side Rays",
+      "order": 9
+    },
+    {
+      "index": 12,
+      "artist": "СТИНТ",
+      "title": "ты не поймёшь",
+      "duration": 151,
+      "coverFile": "assets/covers/track-12.jpg",
+      "source": "spotify",
+      "palette": [
+        [
+          8,
+          9,
+          25
+        ],
+        [
+          8,
+          22,
+          136
+        ],
+        [
+          21,
+          70,
+          103
+        ]
+      ],
+      "domHue": 233,
+      "domSat": 0.94,
+      "shader": "ascii",
+      "shaderLabel": "Gradient ASCII",
+      "order": 10
+    },
+    {
+      "index": 8,
+      "artist": "benjamingotbenz, AQUAKEY",
+      "title": "2007 summer",
+      "duration": 201,
+      "coverFile": "assets/covers/track-08.jpg",
+      "source": "spotify",
+      "palette": [
+        [
+          53,
+          53,
+          46
+        ],
+        [
+          166,
+          164,
+          136
+        ],
+        [
+          232,
+          228,
+          227
+        ]
+      ],
+      "domHue": 56,
+      "domSat": 0.18,
+      "shader": "crt",
+      "shaderLabel": "CRT Warp",
+      "order": 11
+    },
+    {
+      "index": 11,
+      "artist": "Три дня дождя",
+      "title": "Я и одиночество",
+      "duration": 229,
+      "coverFile": "assets/covers/track-11.jpg",
+      "source": "spotify",
+      "palette": [
+        [
+          8,
+          8,
+          8
+        ],
+        [
+          90,
+          13,
+          14
+        ],
+        [
+          139,
+          27,
+          23
+        ]
+      ],
+      "domHue": 359,
+      "domSat": 0.86,
+      "shader": "letter-glitch",
+      "shaderLabel": "Letter Glitch",
+      "order": 12
+    }
+  ]
+}

@@ -1,0 +1,556 @@
+/* Root Desktop Shell */
+.window-shell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  background: #000000;
+  overflow: hidden;
+}
+
+/* Background layer ALWAYS 100vw x 100vh — GPU-composited clip-path morphs frames/Zen at 60/120fps with ZERO WebGL lag */
+.bg-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  background: var(--bg);
+  pointer-events: none;
+  will-change: clip-path;
+  transition: clip-path 0.42s var(--ease);
+}
+
+.window-shell.frame-top-left .bg-layer { clip-path: inset(34px 0px 0px 64px round 16px 0px 0px 0px); }
+.window-shell.frame-left .bg-layer     { clip-path: inset(0px 0px 0px 64px round 0px); }
+.window-shell.frame-none .bg-layer     { clip-path: inset(0px 0px 0px 0px round 0px); }
+.window-shell.frame-all .bg-layer      { clip-path: inset(34px 10px 10px 64px round 16px); }
+
+.window-shell.dock-full.frame-top-left .bg-layer { clip-path: inset(34px 0px 66px 64px round 16px 0px 0px 16px); }
+.window-shell.dock-full.frame-left .bg-layer     { clip-path: inset(0px 0px 66px 64px round 0px 0px 0px 16px); }
+.window-shell.dock-full.frame-all .bg-layer      { clip-path: inset(34px 10px 66px 64px round 16px); }
+
+.window-shell.zen-mode .bg-layer { clip-path: inset(0px 0px 0px 0px round 0px) !important; }
+
+.bg-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1.1s var(--ease);
+}
+
+.window-shell.bg-visible .bg-canvas { opacity: var(--bg-alpha); }
+.window-shell.np-open.bg-visible .bg-canvas { opacity: 0.96; pointer-events: auto; }
+
+.bg-scrim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(ellipse at 50% 0%, rgba(10, 10, 10, 0.20) 0%, rgba(10, 10, 10, 0.68) 58%, rgba(8, 8, 8, 0.86) 100%);
+  transition: opacity 1.1s var(--ease);
+}
+.window-shell.bg-visible .bg-scrim { opacity: 1; }
+.window-shell.bg-visible.bg-bright .bg-scrim {
+  background: linear-gradient(
+    180deg,
+    rgba(6, 6, 8, calc(0.18 + var(--scrim-alpha) * 0.42)) 0%,
+    rgba(6, 6, 8, calc(0.24 + var(--scrim-alpha) * 0.36)) 50%,
+    rgba(6, 6, 8, calc(0.30 + var(--scrim-alpha) * 0.44)) 100%
+  );
+}
+.window-shell.np-open .bg-scrim { opacity: 0.18; }
+.window-shell.np-open.bg-bright .bg-scrim { opacity: calc(0.26 + var(--scrim-alpha) * 0.42); }
+.window-shell.zen-mode .bg-scrim { opacity: 0.08; }
+
+/* Frameless Titlebar */
+.titlebar {
+  position: relative;
+  z-index: var(--z-titlebar);
+  height: 34px;
+  display: flex;
+  align-items: center;
+  padding: 0 6px 0 20px;
+  flex-shrink: 0;
+  background: transparent;
+  transition: background 0.42s var(--ease), opacity 0.35s var(--ease);
+}
+
+.window-shell.frame-top-left .titlebar,
+.window-shell.frame-all .titlebar { background: #000000; }
+
+.window-shell.zen-mode .titlebar { opacity: 0; pointer-events: none; }
+
+.titlebar-left { display: flex; align-items: center; pointer-events: none; }
+.app-wordmark { font-size: 10px; font-weight: 700; letter-spacing: 0.26em; color: rgba(255, 255, 255, 0.36); }
+.titlebar-drag { flex: 1; height: 100%; -webkit-app-region: drag; }
+.win-controls { display: flex; align-items: center; -webkit-app-region: no-drag; }
+
+/* Ultra-Minimalist Flat Satin macOS Traffic Lights — zero top gloss, crisp animated icon reveals */
+.mac-traffic-lights {
+  gap: 8px;
+  padding: 4px 10px 4px 8px;
+}
+
+.mac-dot {
+  position: relative;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: none;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform 0.18s var(--spring), filter 0.16s, background-color 0.24s var(--ease);
+}
+
+.mac-dot svg {
+  position: relative;
+  z-index: 2;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s var(--ease), transform 0.28s var(--spring);
+}
+
+/* Individual bespoke entrance choreography for each traffic-light glyph */
+.mac-min svg { transform: scaleX(0); transition-delay: 0ms; }
+.mac-max svg { transform: scale(0.32) rotate(-28deg); transition-delay: 25ms; }
+.mac-close svg { transform: scale(0.32) rotate(-48deg); transition-delay: 50ms; }
+
+.mac-traffic-lights:hover .mac-min svg { opacity: 1; transform: scaleX(1); }
+.mac-traffic-lights:hover .mac-max svg { opacity: 1; transform: scale(1) rotate(0deg); }
+.mac-traffic-lights:hover .mac-close svg { opacity: 1; transform: scale(1) rotate(0deg); }
+
+.mac-min { background: #febc2e; color: rgba(92, 52, 0, 0.88); }
+.mac-max { background: #28c840; color: rgba(0, 72, 10, 0.88); }
+.mac-close { background: #ff5f57; color: rgba(88, 10, 6, 0.88); }
+
+.mac-dot:hover { filter: brightness(1.06); }
+.mac-dot:active { filter: brightness(0.84); transform: scale(0.9); }
+
+body.win-unfocused .mac-traffic-lights:not(:hover) .mac-dot {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+/* Workspace */
+.workspace {
+  position: relative;
+  z-index: 10;
+  flex: 1;
+  display: flex;
+  min-height: 0;
+  transition: padding 0.42s var(--ease);
+}
+.window-shell.frame-all .workspace { padding: 0 10px 10px 0; }
+.window-shell.dock-full.frame-all .workspace { padding: 0 10px 0 0; }
+.window-shell.zen-mode .workspace { padding: 0 !important; }
+
+/* Slim Left Rail — borderless, zero backdrop-filter glitch over WebGL2 */
+.rail {
+  position: relative;
+  z-index: var(--z-dock);
+  isolation: isolate;
+  width: 64px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px 0 18px;
+  flex-shrink: 0;
+  background: #000000;
+  border: none;
+  transition: background 0.42s var(--ease), opacity 0.35s var(--ease), transform 0.38s var(--ease);
+}
+
+.window-shell.frame-none .rail {
+  background: linear-gradient(90deg, rgba(10, 10, 12, 0.34) 0%, transparent 100%);
+}
+.window-shell.frame-none.dock-full .rail {
+  z-index: 26;
+  background: transparent;
+  padding-bottom: 0;
+}
+.window-shell.frame-none.dock-full .rail-bottom {
+  height: 66px;
+  justify-content: center;
+  padding-bottom: 0;
+}
+
+.window-shell.zen-mode .rail {
+  opacity: 0;
+  transform: translateX(-16px);
+  pointer-events: none;
+}
+
+/* Sliding Spring Active Pill inside Left Rail */
+.rail-pill {
+  position: absolute;
+  top: 0;
+  left: 12px;
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.13);
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0;
+  transition: transform 0.42s var(--spring), opacity 0.25s var(--ease);
+}
+.rail-pill::before {
+  content: "";
+  position: absolute;
+  left: -12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 3px;
+  height: 18px;
+  border-radius: 0 3px 3px 0;
+  background: #ffffff;
+}
+.rail-pill.ready { opacity: 1; }
+
+.rail-logo, .rail-btn {
+  position: relative;
+  z-index: 2;
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 11px;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.rail-logo {
+  color: rgba(255, 255, 255, 0.86);
+  margin-bottom: 22px;
+  transition: color 0.2s, background 0.2s;
+}
+.rail-logo svg { transition: transform 0.36s var(--spring), filter 0.25s; }
+.rail-logo:hover { color: #ffffff; background: rgba(255, 255, 255, 0.06); }
+.rail-logo:hover svg { transform: rotate(-9deg) translate(1px, -1px); }
+.rail-logo:active svg { transform: rotate(-4deg) scale(0.92); }
+.rail-logo.active { color: #ffffff; }
+
+.rail-nav, .rail-bottom { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; }
+.rail-bottom { margin-top: auto; }
+
+.rail-btn {
+  color: rgba(255, 255, 255, 0.46);
+  transition: color 0.2s var(--ease), background 0.2s var(--ease);
+}
+.rail-btn svg { transition: transform 0.34s var(--spring), color 0.2s; }
+.rail-btn svg path, .rail-btn svg circle { transition: fill 0.24s var(--ease), stroke 0.24s var(--ease); }
+
+.rail-btn:hover { color: rgba(255, 255, 255, 0.96); background: rgba(255, 255, 255, 0.055); }
+.rail-btn.active { color: #ffffff; }
+.rail-btn.active:hover { background: transparent; }
+
+.rail-btn[data-view="home"]:hover svg { transform: rotate(-8deg) translateY(-1.5px); }
+.rail-btn[data-view="search"]:hover svg { transform: rotate(10deg) translate(0.5px, -0.5px); }
+.rail-btn[data-view="collection"]:hover { color: #ff6b86; }
+.rail-btn[data-view="collection"]:hover svg { transform: translateY(-1.5px); }
+.rail-btn[data-view="collection"]:hover svg path { fill: rgba(255, 59, 92, 0.28); stroke: #ff6b86; }
+.rail-btn[data-view="collection"].active svg path { fill: rgba(255, 255, 255, 0.22); }
+.rail-btn[data-view="settings"]:hover svg { transform: rotate(62deg); }
+.rail-btn:active svg { transform: scale(0.88); }
+
+/* Left Rail Collapsible Playlists Dock (1 featured visible + animated chevron drawer + scroll fade) */
+.rail-sep {
+  width: 22px;
+  height: 1px;
+  margin: 12px 0 10px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.16), transparent);
+  flex-shrink: 0;
+}
+
+.rail-playlists {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-height: 0;
+  flex-shrink: 1;
+}
+
+.rail-pl-primary {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.rail-pl-primary:empty { display: none; }
+
+.rail-pl-drawer {
+  width: 100%;
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transform: translateY(-6px);
+  pointer-events: none;
+  transition:
+    grid-template-rows 0.38s var(--ease),
+    opacity 0.28s var(--ease),
+    transform 0.36s var(--spring);
+}
+.rail-pl-drawer-inner {
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.rail-playlists.is-open .rail-pl-drawer {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.rail-pl-list {
+  width: 100%;
+  max-height: min(192px, calc(100vh - 410px));
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 0 8px;
+  scroll-behavior: smooth;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 10px, #000 calc(100% - 12px), transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 10px, #000 calc(100% - 12px), transparent 100%);
+}
+.rail-pl-list::-webkit-scrollbar { display: none; }
+.rail-pl-list:empty { display: none; padding: 0; }
+
+.rail-pl-tile {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: none;
+  padding: 0;
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.72);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 0.28s var(--spring), filter 0.2s, box-shadow 0.24s var(--ease);
+}
+.rail-pl-tile:hover { transform: scale(1.08); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45); color: #fff; }
+.rail-pl-tile:active { transform: scale(0.94); }
+.rail-pl-tile.active { box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.85); }
+
+.rail-pl-drawer .rail-pl-tile {
+  opacity: 0;
+  transform: translateY(-6px) scale(0.88);
+  transition:
+    opacity 0.28s var(--ease) var(--stagger, 0ms),
+    transform 0.34s var(--spring) var(--stagger, 0ms),
+    box-shadow 0.24s var(--ease);
+}
+.rail-playlists.is-open .rail-pl-drawer .rail-pl-tile {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+.rail-playlists.is-open .rail-pl-drawer .rail-pl-tile:hover {
+  transform: scale(1.08);
+  transition-delay: 0ms;
+}
+
+.rail-pl-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.rail-pl-mosaic { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; width: 100%; height: 100%; }
+.rail-pl-mosaic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.rail-pl-letter { font-size: 13px; font-weight: 700; letter-spacing: -0.02em; }
+
+.rail-pl-toggle, .rail-pl-add {
+  width: 30px;
+  height: 24px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.40);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: color 0.18s, background 0.18s, transform 0.26s var(--spring);
+}
+.rail-pl-toggle:hover, .rail-pl-add:hover { color: #ffffff; background: rgba(255, 255, 255, 0.08); }
+.rail-pl-toggle svg { transition: transform 0.36s var(--spring); }
+.rail-playlists.is-open .rail-pl-toggle svg { transform: rotate(180deg); }
+.rail-pl-add { width: 34px; height: 30px; background: rgba(255, 255, 255, 0.05); }
+.rail-pl-add:hover { transform: scale(1.08); }
+
+/* Stage Container — ZERO border lines! */
+.stage {
+  flex: 1;
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border: none;
+  transition: border-radius 0.42s var(--ease), padding-bottom 0.42s var(--ease);
+}
+
+.window-shell.frame-top-left .stage { border-top-left-radius: 16px; }
+.window-shell.frame-all .stage { border-radius: 16px; }
+.window-shell.dock-full .stage { padding-bottom: 66px; }
+.window-shell.dock-full.frame-none .stage { overflow: visible; }
+.window-shell.dock-full.frame-all .stage { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.window-shell.zen-mode .stage { border-radius: 0 !important; padding-bottom: 0 !important; overflow: hidden; }
+
+/* Ambient Snow & Rain 2D Canvas — strictly clipped to exact .bg-layer rounded corners across all frame/dock/zen modes */
+.atmosphere-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 18;
+  pointer-events: none;
+  opacity: 0;
+  will-change: clip-path;
+  clip-path: inset(0px 0px 0px 0px round 0px);
+  transition: opacity 0.45s var(--ease), clip-path 0.42s var(--ease);
+}
+.atmosphere-canvas.is-active {
+  opacity: 1;
+}
+.window-shell.frame-top-left .atmosphere-canvas { clip-path: inset(0px 0px 0px 0px round 16px 0px 0px 0px); }
+.window-shell.frame-left .atmosphere-canvas     { clip-path: inset(0px 0px 0px 0px round 0px); }
+.window-shell.frame-none .atmosphere-canvas     { clip-path: inset(0px 0px 0px 0px round 0px); }
+.window-shell.frame-all .atmosphere-canvas      { clip-path: inset(0px 0px 0px 0px round 16px); }
+
+.window-shell.dock-full.frame-top-left .atmosphere-canvas { clip-path: inset(0px 0px 66px 0px round 16px 0px 0px 16px); }
+.window-shell.dock-full.frame-left .atmosphere-canvas     { clip-path: inset(0px 0px 66px 0px round 0px 0px 0px 16px); }
+.window-shell.dock-full.frame-all .atmosphere-canvas      { clip-path: inset(0px 0px 66px 0px round 16px); }
+.window-shell.dock-full.frame-none .atmosphere-canvas     { clip-path: inset(0px 0px 66px 0px round 0px); }
+
+.window-shell.zen-mode .atmosphere-canvas { clip-path: inset(0px 0px 0px 0px round 0px) !important; }
+
+.viewport {
+  position: relative;
+  z-index: var(--z-base);
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  border-radius: 0;
+  padding-bottom: 104px;
+  transition: opacity 0.4s var(--ease), padding-bottom 0.42s var(--ease), border-radius 0.42s var(--ease);
+}
+/* Match .bg-layer rounded corners strictly across all frame x dock x zen combinations so scrollbar/content NEVER poke past corners */
+.window-shell.frame-top-left .viewport { border-radius: 16px 0 0 0; }
+.window-shell.frame-left .viewport,
+.window-shell.frame-none .viewport { border-radius: 0; }
+.window-shell.frame-all .viewport { border-radius: 16px; }
+
+.window-shell.dock-full.frame-top-left .viewport { border-radius: 16px 0 0 16px; }
+.window-shell.dock-full.frame-left .viewport { border-radius: 0 0 0 16px; }
+.window-shell.dock-full.frame-all .viewport { border-radius: 16px; }
+.window-shell.dock-full.frame-none .viewport { border-radius: 0; }
+
+.window-shell.zen-mode .viewport { border-radius: 0 !important; }
+.window-shell.dock-full .viewport { padding-bottom: 28px; }
+.viewport.no-scroll { overflow: hidden !important; padding-bottom: 0 !important; }
+.window-shell.np-open .viewport,
+.window-shell.fw-open .viewport { opacity: 0; pointer-events: none; }
+
+.viewport::-webkit-scrollbar { width: 5px; }
+.viewport::-webkit-scrollbar-track {
+  background: transparent;
+  margin-top: 16px;
+  margin-bottom: 88px;
+}
+.window-shell.dock-full .viewport::-webkit-scrollbar-track {
+  margin-top: 16px;
+  margin-bottom: 16px;
+}
+.window-shell.frame-none:not(.dock-full) .viewport::-webkit-scrollbar-track {
+  margin-top: 8px;
+  margin-bottom: 88px;
+}
+.viewport::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.14); border-radius: 99px; }
+.viewport::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.24); }
+
+/* No opacity/transform animation on .view itself — prevents Chromium Backdrop Root blur pop-in on .glass-surface cards! */
+.view { animation: none; }
+@keyframes viewEnter {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes prefContentIn {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.page-pad { padding: 20px var(--pad-x) 28px; }
+
+/* Floating Zero-Layout-Shift HUD Toast (smooth spring enter & exit!) */
+.toast {
+  position: fixed;
+  top: 44px;
+  left: 50%;
+  z-index: var(--z-toast);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 78vw;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgba(22, 22, 22, 0.86);
+  backdrop-filter: blur(24px) saturate(115%);
+  -webkit-backdrop-filter: blur(24px) saturate(115%);
+  box-shadow: 0 14px 38px rgba(0, 0, 0, 0.52);
+  color: var(--text);
+  font-size: 12.5px;
+  font-weight: 500;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, -14px) scale(0.94);
+  transition:
+    opacity 0.28s var(--ease),
+    transform 0.38s var(--spring);
+}
+.toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0) scale(1);
+}
+.toast.icon-only {
+  padding: 9px 11px;
+}
+.toast.error { color: #ff9c9c; }
+.toast-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+.toast.error .toast-ico { color: #ff6b86; }
+.toast-spin {
+  width: 13px;
+  height: 13px;
+  border: 1.8px solid rgba(255, 255, 255, 0.2);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+

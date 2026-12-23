@@ -1,0 +1,31 @@
+# Dependencies
+node_modules/
+promo/node_modules/
+
+# User Data, Personal State, Offline Cache & Secrets
+data/
+cache/
+relay.txt
+.env
+.env.*
+
+# Build Artifacts, Binaries & Portable Packages
+WEB.exe
+bin/
+dist/
+src-tauri/target/
+promo/out/
+promo/.cache/
+promo/.hyperframes/
+promo/bin/
+worker/.wrangler/
+worker/node_modules/
+
+# Logs & OS Noise
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+desktop.ini
+*.tmp
+*.bak

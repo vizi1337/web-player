@@ -1,0 +1,1115 @@
+/* =====================================================================
+   THEMES: DARK (default) | MILK (Warm Editorial Cream) | LIGHT (Clean Crisp)
+   Driven by CSS Custom Properties with smooth surface transitions.
+   ===================================================================== */
+html[data-theme="milk"] {
+  --bg: #F4F0E8;
+  --frame-bg: #EAE4DA;
+  --text: #1F1C18;
+  --text-strong: #14120F;
+  --muted: #6E665B;
+  --dim: rgba(31, 28, 24, 0.44);
+  --surface-glass: rgba(255, 252, 246, 0.74);
+  --surface-card: rgba(31, 28, 24, 0.045);
+  --surface-hover: rgba(31, 28, 24, 0.075);
+  --surface-active: rgba(31, 28, 24, 0.13);
+  --popover-bg: rgba(255, 252, 246, 0.95);
+  --dock-float-bg: rgba(255, 251, 244, 0.84);
+  --dock-full-bg: #EAE4DA;
+  --toast-bg: rgba(31, 28, 24, 0.92);
+  --btn-inv-bg: #1F1C18;
+  --btn-inv-fg: #FAF7F0;
+  --divider: rgba(31, 28, 24, 0.09);
+  --track-bg: rgba(31, 28, 24, 0.14);
+  --card-shadow: 0 18px 44px rgba(46, 36, 22, 0.14), 0 2px 10px rgba(46, 36, 22, 0.06);
+}
+
+html[data-theme="light"] {
+  --bg: #F7F7F8;
+  --frame-bg: #EFEFF2;
+  --text: #111114;
+  --text-strong: #09090B;
+  --muted: #666670;
+  --dim: rgba(17, 17, 20, 0.42);
+  --surface-glass: rgba(255, 255, 255, 0.78);
+  --surface-card: rgba(17, 17, 20, 0.042);
+  --surface-hover: rgba(17, 17, 20, 0.068);
+  --surface-active: rgba(17, 17, 20, 0.12);
+  --popover-bg: rgba(255, 255, 255, 0.96);
+  --dock-float-bg: rgba(255, 255, 255, 0.86);
+  --dock-full-bg: #EFEFF2;
+  --toast-bg: rgba(17, 17, 20, 0.92);
+  --btn-inv-bg: #111114;
+  --btn-inv-fg: #FFFFFF;
+  --divider: rgba(17, 17, 20, 0.08);
+  --track-bg: rgba(17, 17, 20, 0.13);
+  --card-shadow: 0 18px 44px rgba(15, 18, 28, 0.12), 0 2px 10px rgba(15, 18, 28, 0.05);
+}
+
+/* Smooth theme transition on core shells */
+html[data-theme="milk"] body,
+html[data-theme="light"] body {
+  background: var(--frame-bg);
+  color: var(--text);
+  transition: background-color 0.32s var(--ease), color 0.28s var(--ease);
+}
+
+html[data-theme="milk"] .window-shell,
+html[data-theme="light"] .window-shell {
+  background: var(--frame-bg);
+  color: var(--text);
+}
+
+html[data-theme="milk"] .bg-layer,
+html[data-theme="light"] .bg-layer {
+  background: var(--bg);
+}
+
+/* Frame, Titlebar & Left Rail */
+html[data-theme="milk"] .window-shell.frame-top-left .titlebar,
+html[data-theme="milk"] .window-shell.frame-all .titlebar,
+html[data-theme="light"] .window-shell.frame-top-left .titlebar,
+html[data-theme="light"] .window-shell.frame-all .titlebar {
+  background: var(--frame-bg);
+}
+html[data-theme="milk"] .rail,
+html[data-theme="light"] .rail {
+  background: var(--frame-bg);
+}
+html[data-theme="milk"] .window-shell.frame-none .rail,
+html[data-theme="light"] .window-shell.frame-none .rail {
+  background: linear-gradient(90deg, var(--surface-glass) 0%, transparent 100%);
+}
+html[data-theme="milk"] .window-shell.frame-none.dock-full .rail,
+html[data-theme="light"] .window-shell.frame-none.dock-full .rail {
+  background: transparent;
+}
+html[data-theme="milk"] body.win-unfocused .mac-traffic-lights:not(:hover) .mac-dot,
+html[data-theme="light"] body.win-unfocused .mac-traffic-lights:not(:hover) .mac-dot {
+  background: var(--surface-active);
+}
+html[data-theme="milk"] .rail-pill,
+html[data-theme="light"] .rail-pill {
+  background: var(--surface-active);
+}
+html[data-theme="milk"] .rail-logo,
+html[data-theme="light"] .rail-logo {
+  color: var(--text);
+}
+html[data-theme="milk"] .rail-logo:hover,
+html[data-theme="light"] .rail-logo:hover {
+  color: var(--text-strong);
+  background: var(--surface-hover);
+}
+html[data-theme="milk"] .rail-btn,
+html[data-theme="light"] .rail-btn {
+  color: var(--muted);
+}
+html[data-theme="milk"] .rail-btn:hover,
+html[data-theme="light"] .rail-btn:hover {
+  color: var(--text-strong);
+  background: var(--surface-hover);
+}
+html[data-theme="milk"] .rail-btn.active,
+html[data-theme="light"] .rail-btn.active {
+  color: var(--text-strong);
+}
+html[data-theme="milk"] .rail-sep,
+html[data-theme="light"] .rail-sep {
+  background: linear-gradient(90deg, transparent, var(--divider), transparent);
+}
+html[data-theme="milk"] .rail-pl-tile,
+html[data-theme="light"] .rail-pl-tile,
+html[data-theme="milk"] .rail-pl-add,
+html[data-theme="light"] .rail-pl-add,
+html[data-theme="milk"] .rail-pl-toggle,
+html[data-theme="light"] .rail-pl-toggle {
+  background: var(--surface-card);
+  color: var(--muted);
+}
+html[data-theme="milk"] .rail-pl-tile:hover,
+html[data-theme="light"] .rail-pl-tile:hover,
+html[data-theme="milk"] .rail-pl-add:hover,
+html[data-theme="light"] .rail-pl-add:hover,
+html[data-theme="milk"] .rail-pl-toggle:hover,
+html[data-theme="light"] .rail-pl-toggle:hover {
+  background: var(--surface-hover);
+  color: var(--text-strong);
+}
+
+/* Scrollbars & Glass Surfaces */
+html[data-theme="milk"] .viewport::-webkit-scrollbar-thumb,
+html[data-theme="light"] .viewport::-webkit-scrollbar-thumb,
+html[data-theme="milk"] .queue-list::-webkit-scrollbar-thumb,
+html[data-theme="light"] .queue-list::-webkit-scrollbar-thumb {
+  background: var(--surface-active);
+}
+html[data-theme="milk"] .glass-surface,
+html[data-theme="light"] .glass-surface {
+  background: var(--surface-glass);
+  box-shadow: var(--card-shadow);
+  color: var(--text);
+}
+html[data-theme="milk"] .pref-row + .pref-row::before,
+html[data-theme="light"] .pref-row + .pref-row::before,
+html[data-theme="milk"] .shader-picker-block::before,
+html[data-theme="light"] .shader-picker-block::before,
+html[data-theme="milk"] .shader-picker-block + .pref-row::before,
+html[data-theme="light"] .shader-picker-block + .pref-row::before {
+  background: linear-gradient(90deg, transparent 0%, var(--divider) 12%, var(--divider) 88%, transparent 100%);
+}
+
+/* Home Hero, Flow Modes, Search, Chips & Buttons */
+html[data-theme="milk"] .wave-title-btn,
+html[data-theme="light"] .wave-title-btn {
+  color: var(--text-strong);
+  text-shadow: none;
+}
+html[data-theme="milk"] .flow-modes,
+html[data-theme="light"] .flow-modes {
+  background: var(--surface-glass);
+  box-shadow: var(--card-shadow);
+}
+html[data-theme="milk"] .flow-mode-btn,
+html[data-theme="light"] .flow-mode-btn {
+  color: var(--muted);
+}
+html[data-theme="milk"] .flow-mode-btn:hover,
+html[data-theme="light"] .flow-mode-btn:hover {
+  color: var(--text-strong);
+  background: var(--surface-hover);
+}
+html[data-theme="milk"] .flow-mode-btn.active,
+html[data-theme="light"] .flow-mode-btn.active {
+  color: var(--btn-inv-fg);
+  background: var(--btn-inv-bg);
+}
+
+html[data-theme="milk"] .car-btn,
+html[data-theme="light"] .car-btn,
+html[data-theme="milk"] .pill-btn,
+html[data-theme="light"] .pill-btn,
+html[data-theme="milk"] .pref-icon-btn,
+html[data-theme="light"] .pref-icon-btn,
+html[data-theme="milk"] .pref-act-btn,
+html[data-theme="light"] .pref-act-btn,
+html[data-theme="milk"] .back-btn,
+html[data-theme="light"] .back-btn,
+html[data-theme="milk"] .np-icon-btn,
+html[data-theme="light"] .np-icon-btn {
+  background: var(--surface-card);
+  color: var(--text);
+}
+html[data-theme="milk"] .car-btn:hover,
+html[data-theme="light"] .car-btn:hover,
+html[data-theme="milk"] .pill-btn:hover,
+html[data-theme="light"] .pill-btn:hover,
+html[data-theme="milk"] .pref-icon-btn:hover,
+html[data-theme="light"] .pref-icon-btn:hover,
+html[data-theme="milk"] .pref-act-btn:hover,
+html[data-theme="light"] .pref-act-btn:hover,
+html[data-theme="milk"] .back-btn:hover,
+html[data-theme="light"] .back-btn:hover,
+html[data-theme="milk"] .np-icon-btn:hover,
+html[data-theme="light"] .np-icon-btn:hover {
+  background: var(--surface-hover);
+  color: var(--text-strong);
+}
+html[data-theme="milk"] .pref-act-btn.primary,
+html[data-theme="light"] .pref-act-btn.primary {
+  background: var(--btn-inv-bg);
+  color: var(--btn-inv-fg);
+}
+html[data-theme="milk"] .pref-act-btn.primary:hover,
+html[data-theme="light"] .pref-act-btn.primary:hover {
+  background: var(--btn-inv-bg);
+  color: var(--btn-inv-fg);
+  opacity: 0.9;
+}
+html[data-theme="milk"] .ico-tip,
+html[data-theme="light"] .ico-tip {
+  background: var(--btn-inv-bg);
+  color: var(--btn-inv-fg);
+  box-shadow: 0 8px 20px rgba(20, 18, 15, 0.22);
+}
+html[data-theme="milk"] .theme-swatch-bar,
+html[data-theme="light"] .theme-swatch-bar {
+  background: var(--surface-card);
+}
+html[data-theme="milk"] .theme-swatch-btn.active .theme-swatch,
+html[data-theme="light"] .theme-swatch-btn.active .theme-swatch {
+  box-shadow: 0 0 0 2px var(--btn-inv-bg), 0 0 0 4px var(--surface-active);
+}
+html[data-theme="milk"] .eq-preset-btn,
+html[data-theme="light"] .eq-preset-btn {
+  background: var(--surface-card);
+  color: var(--muted);
+}
+html[data-theme="milk"] .eq-preset-btn:hover,
+html[data-theme="light"] .eq-preset-btn:hover {
+  background: var(--surface-hover);
+  color: var(--text-strong);
+}
+html[data-theme="milk"] .eq-preset-btn.active,
+html[data-theme="light"] .eq-preset-btn.active {
+  background: var(--btn-inv-bg);
+  color: var(--btn-inv-fg);
+}
+html[data-theme="milk"] .ab-timeline,
+html[data-theme="light"] .ab-timeline {
+  background: var(--surface-card);
+}
+html[data-theme="milk"] .ab-tl-waves,
+html[data-theme="light"] .ab-tl-waves {
+  background: repeating-linear-gradient(90deg, rgba(20, 18, 15, 0.42) 0px, rgba(20, 18, 15, 0.42) 2px, transparent 2px, transparent 6px);
+}
+html[data-theme="milk"] .ab-tl-cut,
+html[data-theme="light"] .ab-tl-cut {
+  background: rgba(20, 18, 15, 0.12);
+}
+html[data-theme="milk"] .ab-tl-range,
+html[data-theme="light"] .ab-tl-range {
+  background: rgba(20, 18, 15, 0.14);
+}
+html[data-theme="milk"] .ab-tl-playhead,
+html[data-theme="light"] .ab-tl-playhead,
+html[data-theme="milk"] .ab-tl-handle,
+html[data-theme="light"] .ab-tl-handle {
+  background: var(--btn-inv-bg);
+}
+html[data-theme="milk"] .ab-tl-grip,
+html[data-theme="light"] .ab-tl-grip {
+  background: rgba(255, 255, 255, 0.6);
+}
+html[data-theme="milk"] .ab-snap-btn,
+html[data-theme="light"] .ab-snap-btn {
+  background: var(--surface-card);
+  color: var(--muted);
+}
+html[data-theme="milk"] .ab-snap-btn:hover,
+html[data-theme="light"] .ab-snap-btn:hover {
+  background: var(--surface-hover);
+  color: var(--text-strong);
+}
+html[data-theme="milk"] .pill-btn.primary,
+html[data-theme="light"] .pill-btn.primary,
+html[data-theme="milk"] .play-fab-btn,
+html[data-theme="light"] .play-fab-btn,
+html[data-theme="milk"] .play-circle-btn,
+html[data-theme="light"] .play-circle-btn,
+html[data-theme="milk"] .pl-modal-btn.primary,
+html[data-theme="light"] .pl-modal-btn.primary,
+html[data-theme="milk"] .prefs-tab.active,
+html[data-theme="light"] .prefs-tab.active,
+html[data-theme="milk"] .col-tab.active,
+html[data-theme="light"] .col-tab.active,
+html[data-theme="milk"] .seg-btn.active,
+html[data-theme="light"] .seg-btn.active {
+  background: var(--btn-inv-bg);
+  color: var(--btn-inv-fg);
+}
+html[data-theme="milk"] .seg-control,
+html[data-theme="light"] .seg-control,
+html[data-theme="milk"] .prefs-tabs,
+html[data-theme="light"] .prefs-tabs,
+html[data-theme="milk"] .col-tabs,
+html[data-theme="light"] .col-tabs {
+  background: var(--surface-card);
+}
+html[data-theme="milk"] .seg-btn,
+html[data-theme="light"] .seg-btn,
+html[data-theme="milk"] .prefs-tab,
+html[data-theme="light"] .prefs-tab,
+html[data-theme="milk"] .col-tab,
+html[data-theme="light"] .col-tab {
+  color: var(--muted);
+}
+html[data-theme="milk"] .seg-btn:hover:not(.active),
+html[data-theme="light"] .seg-btn:hover:not(.active),
+html[data-theme="milk"] .prefs-tab:hover:not(.active),
+html[data-theme="light"] .prefs-tab:hover:not(.active),
+html[data-theme="milk"] .col-tab:hover:not(.active),
+html[data-theme="light"] .col-tab:hover:not(.active) {
+  color: var(--text-strong);
+  background: var(--surface-hover);
+}
+html[data-theme="milk"] .toggle-track,
+html[data-theme="light"] .toggle-track {
+  background: var(--track-bg);
+}
+html[data-theme="milk"] .toggle input:checked + .toggle-track,
+html[data-theme="light"] .toggle input:checked + .toggle-track {
+  background: var(--btn-inv-bg);
+}
+html[data-theme="milk"] .toggle input:checked + .toggle-track::after,
+html[data-theme="light"] .toggle input:checked + .toggle-track::after {
+  background: var(--btn-inv-fg);
+}
+html[data-theme="milk"] .fluid-track,
+html[data-theme="light"] .fluid-track {
+  background: var(--track-bg);
+}
+html[data-theme="milk"] .fluid-fill,
+html[data-theme="light"] .fluid-fill,
+html[data-theme="milk"] .fluid-thumb,
+html[data-theme="light"] .fluid-thumb {
+  background: var(--btn-inv-bg);
+}
+html[data-theme="milk"] .shader-tile,
+html[data-theme="light"] .shader-tile,
+html[data-theme="milk"] .cbg-filter-pill,
+html[data-theme="light"] .cbg-filter-pill,
+html[data-theme="milk"] .frame-opt,
+html[data-theme="light"] .frame-opt {
+  background: var(--surface-card);
+  color: var(--muted);
+}
+html[data-theme="milk"] .shader-tile:hover,
+html[data-theme="light"] .shader-tile:hover,
+html[data-theme="milk"] .shader-tile.active,
+html[data-theme="light"] .shader-tile.active,
+html[data-theme="milk"] .cbg-filter-pill:hover,
+html[data-theme="light"] .cbg-filter-pill:hover,
+html[data-theme="milk"] .cbg-filter-pill.active,
+html[data-theme="light"] .cbg-filter-pill.active,
+html[data-theme="milk"] .frame-opt.active,
+html[data-theme="light"] .frame-opt.active {
+  background: var(--surface-active);
+  color: var(--text-strong);
+}
+html[data-theme="milk"] .cbg-dropzone,
+html[data-theme="light"] .cbg-dropzone,
+html[data-theme="milk"] .net-input,
+html[data-theme="light"] .net-input,
+html[data-theme="milk"] .pl-modal-input,
+html[data-theme="light"] .pl-modal-input,
+html[data-theme="milk"] .search-input,
+html[data-theme="light"] .search-input {
+  color: var(--text-strong);
+}
+html[data-theme="milk"] .net-input,
+html[data-theme="light"] .net-input,
+html[data-theme="milk"] .pl-modal-input,
+html[data-theme="light"] .pl-modal-input,
+html[data-theme="milk"] .cbg-dropzone,
+html[data-theme="light"] .cbg-dropzone {
+  background: var(--surface-card);
+}
+html[data-theme="milk"] .search-input::placeholder,
+html[data-theme="light"] .search-input::placeholder,
+html[data-theme="milk"] .net-input::placeholder,
+html[data-theme="light"] .net-input::placeholder,
+html[data-theme="milk"] .pl-modal-input::placeholder,
+html[data-theme="light"] .pl-modal-input::placeholder {
+  color: var(--dim);
+}
+html[data-theme="milk"] .src-btn,
+html[data-theme="light"] .src-btn {
+  color: var(--muted);
+}
+html[data-theme="milk"] .src-btn.active,
+html[data-theme="light"] .src-btn.active {
+  background: var(--surface-active);
+  color: var(--text-strong);
+}
+html[data-theme="milk"] .q-chip,
+html[data-theme="light"] .q-chip {
+  color: var(--text);
+}
+
+html[data-theme="milk"] .col-tabs-pill,
+html[data-theme="light"] .col-tabs-pill {
+  background: var(--btn-inv-bg);
+  box-shadow: 0 3px 10px rgba(24, 22, 18, 0.14);
+}
+html[data-theme="milk"] .col-tabs .seg-btn.active,
+html[data-theme="light"] .col-tabs .seg-btn.active {
+  color: var(--btn-inv-fg);
+}
+
+/* Track Rows, Cards, Top Result & Action Icons */
+html[data-theme="milk"] .track-row:hover,
+html[data-theme="light"] .track-row:hover {
+  background: var(--surface-hover);
+}
+html[data-theme="milk"] .track-row.active,
+html[data-theme="light"] .track-row.active {
+  background: var(--surface-active);
+}
+html[data-theme="milk"] .track-row.active .track-title,
+html[data-theme="light"] .track-row.active .track-title,
+html[data-theme="milk"] .queue-item.active .queue-item-title,
+html[data-theme="light"] .queue-item.active .queue-item-title {
+  color: var(--text-strong);
+  font-weight: 650;
+}
+html[data-theme="milk"] .track-num-play,
+html[data-theme="light"] .track-num-play,
+html[data-theme="milk"] .track-artist-btn:hover,
+html[data-theme="light"] .track-artist-btn:hover {
+  color: var(--text-strong);
+}
+html[data-theme="milk"] .eq-bars span,
+html[data-theme="light"] .eq-bars span {
+  background: var(--text-strong);
+}
+html[data-theme="milk"] .row-add-pl,
+html[data-theme="light"] .row-add-pl,
+html[data-theme="milk"] .row-rm-pl,
+html[data-theme="light"] .row-rm-pl,
+html[data-theme="milk"] .row-ban,
+html[data-theme="light"] .row-ban,
+html[data-theme="milk"] .row-silk,
+html[data-theme="light"] .row-silk,
+html[data-theme="milk"] .like-btn:not(.liked),
+html[data-theme="light"] .like-btn:not(.liked) {
+  color: var(--muted);
+}
+html[data-theme="milk"] .row-add-pl:hover,
+html[data-theme="light"] .row-add-pl:hover,
+html[data-theme="milk"] .row-silk:hover,
+html[data-theme="light"] .row-silk:hover {
+  color: var(--text-strong);
+  background: var(--surface-hover);
+}
+html[data-theme="milk"] .top-result-card,
+html[data-theme="light"] .top-result-card,
+html[data-theme="milk"] .pl-card,
+html[data-theme="light"] .pl-card,
+html[data-theme="milk"] .smart-mix-card,
+html[data-theme="light"] .smart-mix-card {
+  background: var(--surface-glass);
+  box-shadow: var(--card-shadow);
+  color: var(--text);
+}
+html[data-theme="milk"] .card-play-fab,
+html[data-theme="light"] .card-play-fab,
+html[data-theme="milk"] .top-result-fab,
+html[data-theme="light"] .top-result-fab {
+  background: var(--btn-inv-bg);
+  color: var(--btn-inv-fg);
+}
+
+/* Popovers, Context Menu, Hover Cards, Modals & Queue Drawer */
+html[data-theme="milk"] .pl-popover,
+html[data-theme="light"] .pl-popover,
+html[data-theme="milk"] .track-ctx-menu,
+html[data-theme="light"] .track-ctx-menu,
+html[data-theme="milk"] .artist-hover-card,
+html[data-theme="light"] .artist-hover-card,
+html[data-theme="milk"] .track-hover-card,
+html[data-theme="light"] .track-hover-card,
+html[data-theme="milk"] .pl-modal,
+html[data-theme="light"] .pl-modal,
+html[data-theme="milk"] .queue-drawer,
+html[data-theme="light"] .queue-drawer {
+  background: var(--popover-bg);
+  box-shadow: var(--card-shadow);
+  color: var(--text);
+}
+html[data-theme="milk"] .ahc-name,
+html[data-theme="light"] .ahc-name,
+html[data-theme="milk"] .pl-pop-item,
+html[data-theme="light"] .pl-pop-item {
+  color: var(--text-strong);
+}
+html[data-theme="milk"] .pl-pop-item:hover,
+html[data-theme="light"] .pl-pop-item:hover,
+html[data-theme="milk"] .ahc-top:hover,
+html[data-theme="light"] .ahc-top:hover,
+html[data-theme="milk"] .queue-item:hover,
+html[data-theme="light"] .queue-item:hover {
+  background: var(--surface-hover);
+}
+html[data-theme="milk"] .ahc-btn,
+html[data-theme="light"] .ahc-btn {
+  background: var(--surface-card);
+  color: var(--text);
+}
+html[data-theme="milk"] .ahc-btn:hover,
+html[data-theme="light"] .ahc-btn:hover {
+  background: var(--surface-active);
+  color: var(--text-strong);
+}
+html[data-theme="milk"] .ahc-btn.is-liked,
+html[data-theme="light"] .ahc-btn.is-liked {
+  color: #e0294b;
+  background: rgba(224, 41, 75, 0.13);
+}
+html[data-theme="milk"] .ahc-btn.is-banned,
+html[data-theme="light"] .ahc-btn.is-banned {
+  color: #d9304f;
+  background: rgba(217, 48, 79, 0.14);
+}
+html[data-theme="milk"] .ahc-btn.ahc-ban:hover,
+html[data-theme="light"] .ahc-btn.ahc-ban:hover {
+  color: #d9304f;
+  background: rgba(217, 48, 79, 0.15);
+}
+html[data-theme="milk"] .thc-btn-play,
+html[data-theme="light"] .thc-btn-play {
+  background: var(--btn-inv-bg);
+  color: var(--btn-inv-fg);
+}
+html[data-theme="milk"] .thc-btn-play:hover,
+html[data-theme="light"] .thc-btn-play:hover {
+  background: var(--btn-inv-bg);
+  color: var(--btn-inv-fg);
+  opacity: 0.9;
+}
+html[data-theme="milk"] .thc-meta-line,
+html[data-theme="light"] .thc-meta-line,
+html[data-theme="milk"] .thc-dur,
+html[data-theme="light"] .thc-dur {
+  color: var(--muted);
+}
+html[data-theme="milk"] .thc-status-pill,
+html[data-theme="light"] .thc-status-pill {
+  background: var(--surface-card);
+  color: var(--text);
+}
+html[data-theme="milk"] .pl-modal-btn.ghost,
+html[data-theme="light"] .pl-modal-btn.ghost {
+  background: var(--surface-card);
+  color: var(--text);
+}
+html[data-theme="milk"] .toast,
+html[data-theme="light"] .toast {
+  background: var(--toast-bg);
+  color: #FAF7F0;
+}
+
+/* Bottom Player Dock & Progress Bar */
+html[data-theme="milk"] .player-dock,
+html[data-theme="light"] .player-dock {
+  background: var(--dock-float-bg);
+  box-shadow: var(--card-shadow);
+  color: var(--text);
+}
+html[data-theme="milk"] .window-shell.dock-full:not(.frame-none) .player-dock,
+html[data-theme="light"] .window-shell.dock-full:not(.frame-none) .player-dock {
+  background: var(--dock-full-bg);
+  box-shadow: none;
+}
+html[data-theme="milk"] .window-shell.dock-full.frame-none .player-dock,
+html[data-theme="light"] .window-shell.dock-full.frame-none .player-dock {
+  background: var(--dock-float-bg);
+  box-shadow: inset 0 1px 0 var(--divider);
+}
+html[data-theme="milk"] .dock-progress-track,
+html[data-theme="light"] .dock-progress-track {
+  background: var(--track-bg);
+}
+html[data-theme="milk"] .dock-progress-fill,
+html[data-theme="light"] .dock-progress-fill {
+  background: var(--btn-inv-bg);
+  box-shadow: 0 0 8px rgba(0, 0, 0, 0.14);
+}
+html[data-theme="milk"] .seek-tooltip,
+html[data-theme="light"] .seek-tooltip {
+  background: var(--btn-inv-bg);
+  color: var(--btn-inv-fg);
+}
+html[data-theme="milk"] .seek-time,
+html[data-theme="light"] .seek-time,
+html[data-theme="milk"] .dock-time,
+html[data-theme="light"] .dock-time {
+  color: var(--muted);
+}
+html[data-theme="milk"] .icon-btn,
+html[data-theme="light"] .icon-btn {
+  color: var(--muted);
+}
+html[data-theme="milk"] .icon-btn:hover,
+html[data-theme="light"] .icon-btn:hover {
+  color: var(--text-strong);
+  background: var(--surface-hover);
+}
+html[data-theme="milk"] .icon-btn.active,
+html[data-theme="light"] .icon-btn.active {
+  color: var(--text-strong);
+}
+html[data-theme="milk"] .dock-artist:not(:disabled):hover,
+html[data-theme="light"] .dock-artist:not(:disabled):hover {
+  color: var(--text-strong);
+}
+html[data-theme="milk"] .dock-title.shimmer-title,
+html[data-theme="light"] .dock-title.shimmer-title {
+  background: linear-gradient(90deg, var(--muted) 0%, var(--text) 20%, var(--text-strong) 25%, var(--text) 32%, var(--muted) 50%, var(--text) 70%, var(--text-strong) 75%, var(--text) 82%, var(--muted) 100%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* WEB Studio, Lyrics, Now Playing & Silk on Light/Milk Themes (when NOT over dark canvas) */
+html[data-theme="milk"] .window-shell:not(.bg-dark-canvas) .deck-title.shimmer-title,
+html[data-theme="light"] .window-shell:not(.bg-dark-canvas) .deck-title.shimmer-title,
+html[data-theme="milk"] .window-shell:not(.bg-dark-canvas) .np-title.shimmer-title,
+html[data-theme="light"] .window-shell:not(.bg-dark-canvas) .np-title.shimmer-title {
+  background: linear-gradient(90deg, var(--muted) 0%, var(--text) 20%, var(--text-strong) 25%, var(--text) 32%, var(--muted) 50%, var(--text) 70%, var(--text-strong) 75%, var(--text) 82%, var(--muted) 100%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: none;
+}
+html[data-theme="milk"] .window-shell:not(.bg-dark-canvas) .deck-artist,
+html[data-theme="light"] .window-shell:not(.bg-dark-canvas) .deck-artist,
+html[data-theme="milk"] .window-shell:not(.bg-dark-canvas) .np-artist,
+html[data-theme="light"] .window-shell:not(.bg-dark-canvas) .np-artist {
+  color: var(--muted);
+}
+html[data-theme="milk"] .window-shell:not(.bg-dark-canvas) .deck-artist:hover,
+html[data-theme="light"] .window-shell:not(.bg-dark-canvas) .deck-artist:hover,
+html[data-theme="milk"] .window-shell:not(.bg-dark-canvas) .np-artist:hover,
+html[data-theme="light"] .window-shell:not(.bg-dark-canvas) .np-artist:hover {
+  color: var(--text-strong);
+}
+html[data-theme="milk"] .window-shell:not(.bg-dark-canvas) .lyric-line,
+html[data-theme="light"] .window-shell:not(.bg-dark-canvas) .lyric-line,
+html[data-theme="milk"] .window-shell:not(.bg-dark-canvas) .lyric-word,
+html[data-theme="light"] .window-shell:not(.bg-dark-canvas) .lyric-word {
+  color: var(--dim);
+  text-shadow: none;
+}
+html[data-theme="milk"] .window-shell:not(.bg-dark-canvas) .lyric-line.is-active,
+html[data-theme="light"] .window-shell:not(.bg-dark-canvas) .lyric-line.is-active,
+html[data-theme="milk"] .window-shell:not(.bg-dark-canvas) .lyric-line.is-past .lyric-word,
+html[data-theme="light"] .window-shell:not(.bg-dark-canvas) .lyric-line.is-past .lyric-word,
+html[data-theme="milk"] .window-shell:not(.bg-dark-canvas) .lyric-line.is-active .lyric-word.is-sung,
+html[data-theme="light"] .window-shell:not(.bg-dark-canvas) .lyric-line.is-active .lyric-word.is-sung {
+  color: var(--text-strong);
+}
+html[data-theme="milk"] .window-shell:not(.bg-dark-canvas) .lyric-tr,
+html[data-theme="light"] .window-shell:not(.bg-dark-canvas) .lyric-tr {
+  color: var(--dim);
+}
+html[data-theme="milk"] .window-shell:not(.bg-dark-canvas) .lyric-line.is-active .lyric-tr.is-visible,
+html[data-theme="light"] .window-shell:not(.bg-dark-canvas) .lyric-line.is-active .lyric-tr.is-visible {
+  color: var(--muted);
+}
+html[data-theme="milk"] .window-shell:not(.bg-dark-canvas) .flow-web-overlay,
+html[data-theme="light"] .window-shell:not(.bg-dark-canvas) .flow-web-overlay {
+  background: radial-gradient(circle at 50% 48%, rgba(244, 240, 232, 0.72) 0%, rgba(234, 228, 218, 0.94) 100%);
+}
+html[data-theme="light"] .window-shell:not(.bg-dark-canvas) .flow-web-overlay {
+  background: radial-gradient(circle at 50% 48%, rgba(247, 247, 248, 0.76) 0%, rgba(239, 239, 242, 0.95) 100%);
+}
+html[data-theme="milk"] .fw-vibe-bar,
+html[data-theme="light"] .fw-vibe-bar,
+html[data-theme="milk"] .fw-seed-pill,
+html[data-theme="light"] .fw-seed-pill,
+html[data-theme="milk"] .fw-hover-pill,
+html[data-theme="light"] .fw-hover-pill,
+html[data-theme="milk"] .window-shell:not(.bg-dark-canvas) .np-shader-pills,
+html[data-theme="light"] .window-shell:not(.bg-dark-canvas) .np-shader-pills {
+  background: var(--popover-bg);
+  color: var(--text);
+  box-shadow: var(--card-shadow);
+}
+html[data-theme="milk"] .window-shell:not(.bg-dark-canvas) .np-shader-btn,
+html[data-theme="light"] .window-shell:not(.bg-dark-canvas) .np-shader-btn {
+  color: var(--muted);
+}
+html[data-theme="milk"] .window-shell:not(.bg-dark-canvas) .np-shader-btn:hover,
+html[data-theme="light"] .window-shell:not(.bg-dark-canvas) .np-shader-btn:hover {
+  color: var(--text-strong);
+  background: var(--surface-hover);
+}
+html[data-theme="milk"] .window-shell:not(.bg-dark-canvas) .np-shader-btn.active,
+html[data-theme="light"] .window-shell:not(.bg-dark-canvas) .np-shader-btn.active {
+  background: var(--btn-inv-bg);
+  color: var(--btn-inv-fg);
+}
+html[data-theme="milk"] .window-shell:not(.bg-dark-canvas) .np-shader-dock.is-open .np-shader-toggle,
+html[data-theme="light"] .window-shell:not(.bg-dark-canvas) .np-shader-dock.is-open .np-shader-toggle {
+  background: var(--surface-active);
+  color: var(--text-strong);
+}
+html[data-theme="milk"] .fw-vibe-sep,
+html[data-theme="light"] .fw-vibe-sep {
+  background: var(--divider);
+}
+html[data-theme="milk"] .fw-chip,
+html[data-theme="light"] .fw-chip {
+  color: var(--muted);
+}
+html[data-theme="milk"] .fw-chip:hover,
+html[data-theme="light"] .fw-chip:hover {
+  color: var(--text-strong);
+  background: var(--surface-hover);
+}
+html[data-theme="milk"] .fw-chip.active,
+html[data-theme="light"] .fw-chip.active {
+  color: var(--btn-inv-fg);
+  background: var(--btn-inv-bg);
+}
+html[data-theme="milk"] .fw-chip-tip,
+html[data-theme="light"] .fw-chip-tip {
+  background: var(--btn-inv-bg);
+  color: var(--btn-inv-fg);
+  box-shadow: 0 8px 22px rgba(20, 18, 15, 0.22);
+}
+html[data-theme="milk"] .window-shell:not(.bg-dark-canvas) .fw-node-title,
+html[data-theme="light"] .window-shell:not(.bg-dark-canvas) .fw-node-title,
+html[data-theme="milk"] .window-shell:not(.bg-dark-canvas) .fw-center-title,
+html[data-theme="light"] .window-shell:not(.bg-dark-canvas) .fw-center-title {
+  color: var(--text-strong);
+  text-shadow: none;
+}
+html[data-theme="milk"] .window-shell:not(.bg-dark-canvas) .fw-node-artist,
+html[data-theme="light"] .window-shell:not(.bg-dark-canvas) .fw-node-artist,
+html[data-theme="milk"] .window-shell:not(.bg-dark-canvas) .fw-center-artist,
+html[data-theme="light"] .window-shell:not(.bg-dark-canvas) .fw-center-artist {
+  color: var(--muted);
+  text-shadow: none;
+}
+
+/* Light/Milk Theme with an Active Dark WebGL2/Custom Background Canvas: keep stage text crisp white! */
+html[data-theme="milk"] .window-shell.bg-dark-canvas .viewport,
+html[data-theme="light"] .window-shell.bg-dark-canvas .viewport,
+html[data-theme="milk"] .window-shell.bg-dark-canvas .now-playing,
+html[data-theme="light"] .window-shell.bg-dark-canvas .now-playing,
+html[data-theme="milk"] .window-shell.bg-dark-canvas .wave-title-btn,
+html[data-theme="light"] .window-shell.bg-dark-canvas .wave-title-btn,
+html[data-theme="milk"] .window-shell.bg-dark-canvas .track-title,
+html[data-theme="light"] .window-shell.bg-dark-canvas .track-title,
+html[data-theme="milk"] .window-shell.bg-dark-canvas .sec-head h2,
+html[data-theme="light"] .window-shell.bg-dark-canvas .sec-head h2,
+html[data-theme="milk"] .window-shell.bg-dark-canvas .album-title,
+html[data-theme="light"] .window-shell.bg-dark-canvas .album-title,
+html[data-theme="milk"] .window-shell.bg-dark-canvas .circle-name,
+html[data-theme="light"] .window-shell.bg-dark-canvas .circle-name,
+html[data-theme="milk"] .window-shell.bg-dark-canvas .fw-node-title,
+html[data-theme="light"] .window-shell.bg-dark-canvas .fw-node-title,
+html[data-theme="milk"] .window-shell.bg-dark-canvas .fw-center-title,
+html[data-theme="light"] .window-shell.bg-dark-canvas .fw-center-title {
+  color: #f5f5f5;
+}
+html[data-theme="milk"] .window-shell.bg-dark-canvas .track-artist-btn,
+html[data-theme="light"] .window-shell.bg-dark-canvas .track-artist-btn,
+html[data-theme="milk"] .window-shell.bg-dark-canvas .track-dur,
+html[data-theme="light"] .window-shell.bg-dark-canvas .track-dur,
+html[data-theme="milk"] .window-shell.bg-dark-canvas .track-num-text,
+html[data-theme="light"] .window-shell.bg-dark-canvas .track-num-text,
+html[data-theme="milk"] .window-shell.bg-dark-canvas .album-artist,
+html[data-theme="light"] .window-shell.bg-dark-canvas .album-artist,
+html[data-theme="milk"] .window-shell.bg-dark-canvas .np-artist,
+html[data-theme="light"] .window-shell.bg-dark-canvas .np-artist,
+html[data-theme="milk"] .window-shell.bg-dark-canvas .deck-artist,
+html[data-theme="light"] .window-shell.bg-dark-canvas .deck-artist,
+html[data-theme="milk"] .window-shell.bg-dark-canvas .fw-node-artist,
+html[data-theme="light"] .window-shell.bg-dark-canvas .fw-node-artist {
+  color: rgba(255, 255, 255, 0.72);
+}
+html[data-theme="milk"] .window-shell.bg-dark-canvas .row-add-pl,
+html[data-theme="light"] .window-shell.bg-dark-canvas .row-add-pl,
+html[data-theme="milk"] .window-shell.bg-dark-canvas .row-rm-pl,
+html[data-theme="light"] .window-shell.bg-dark-canvas .row-rm-pl,
+html[data-theme="milk"] .window-shell.bg-dark-canvas .row-ban,
+html[data-theme="light"] .window-shell.bg-dark-canvas .row-ban,
+html[data-theme="milk"] .window-shell.bg-dark-canvas .row-silk,
+html[data-theme="light"] .window-shell.bg-dark-canvas .row-silk,
+html[data-theme="milk"] .window-shell.bg-dark-canvas .like-btn:not(.liked),
+html[data-theme="light"] .window-shell.bg-dark-canvas .like-btn:not(.liked) {
+  color: rgba(255, 255, 255, 0.68);
+}
+html[data-theme="milk"] .window-shell.bg-dark-canvas .glass-surface,
+html[data-theme="light"] .window-shell.bg-dark-canvas .glass-surface {
+  color: var(--text);
+}
+
+/* Palette Presets, Swatches & Custom HSV/HEX Color Picker in Milk / Light */
+html[data-theme="milk"] .palette-preset-chip,
+html[data-theme="light"] .palette-preset-chip {
+  background: var(--surface-card);
+  color: var(--text);
+}
+html[data-theme="milk"] .palette-preset-chip:hover,
+html[data-theme="light"] .palette-preset-chip:hover {
+  background: var(--surface-hover);
+  color: var(--text-strong);
+}
+html[data-theme="milk"] .palette-preset-chip.active,
+html[data-theme="light"] .palette-preset-chip.active {
+  background: var(--btn-inv-bg);
+  color: var(--btn-inv-fg);
+}
+html[data-theme="milk"] .palette-dot,
+html[data-theme="light"] .palette-dot {
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.65);
+}
+html[data-theme="milk"] .palette-swatch-item,
+html[data-theme="light"] .palette-swatch-item {
+  background: var(--surface-card);
+}
+html[data-theme="milk"] .palette-swatch-item:hover,
+html[data-theme="light"] .palette-swatch-item:hover {
+  background: var(--surface-hover);
+}
+html[data-theme="milk"] .palette-swatch-item.picking,
+html[data-theme="light"] .palette-swatch-item.picking {
+  background: var(--surface-active);
+  box-shadow: 0 0 0 1.5px var(--btn-inv-bg);
+}
+html[data-theme="milk"] .palette-color-btn,
+html[data-theme="light"] .palette-color-btn {
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12), 0 1px 4px rgba(0, 0, 0, 0.12);
+}
+html[data-theme="milk"] .palette-hex-lbl,
+html[data-theme="light"] .palette-hex-lbl {
+  color: var(--text);
+}
+html[data-theme="milk"] .palette-rm-btn,
+html[data-theme="light"] .palette-rm-btn {
+  color: var(--muted);
+}
+html[data-theme="milk"] .palette-add-btn,
+html[data-theme="light"] .palette-add-btn {
+  background: var(--surface-card);
+  color: var(--text);
+}
+html[data-theme="milk"] .palette-add-btn:hover,
+html[data-theme="light"] .palette-add-btn:hover {
+  background: var(--surface-hover);
+  color: var(--text-strong);
+}
+html[data-theme="milk"] .web-color-picker,
+html[data-theme="light"] .web-color-picker {
+  background: var(--popover-bg);
+  box-shadow: 0 22px 54px rgba(20, 18, 15, 0.2), 0 4px 14px rgba(20, 18, 15, 0.08);
+}
+html[data-theme="milk"] .wcp-sv,
+html[data-theme="light"] .wcp-sv,
+html[data-theme="milk"] .wcp-swatch,
+html[data-theme="light"] .wcp-swatch {
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.1);
+}
+html[data-theme="milk"] .wcp-hex-wrap,
+html[data-theme="light"] .wcp-hex-wrap,
+html[data-theme="milk"] .wcp-eyedrop-btn,
+html[data-theme="light"] .wcp-eyedrop-btn {
+  background: var(--surface-card);
+  color: var(--text);
+}
+html[data-theme="milk"] .wcp-hex-wrap:focus-within,
+html[data-theme="light"] .wcp-hex-wrap:focus-within,
+html[data-theme="milk"] .wcp-eyedrop-btn:hover,
+html[data-theme="light"] .wcp-eyedrop-btn:hover {
+  background: var(--surface-hover);
+  color: var(--text-strong);
+}
+html[data-theme="milk"] .wcp-hash,
+html[data-theme="light"] .wcp-hash {
+  color: var(--muted);
+}
+html[data-theme="milk"] .wcp-hex-inp,
+html[data-theme="light"] .wcp-hex-inp {
+  color: var(--text-strong);
+}
+html[data-theme="milk"] .fw-hover-reason,
+html[data-theme="light"] .fw-hover-reason {
+  color: var(--dim);
+}
+
+/* Secondary Screens & Modals in Milk / Light Themes (Local, Wrapped, Lyric Card, Audit, Playlist Modal, Blacklist, Custom BG, Empty States) */
+html[data-theme="milk"] .pl-modal-backdrop,
+html[data-theme="light"] .pl-modal-backdrop {
+  background: rgba(20, 18, 15, 0.34);
+  backdrop-filter: blur(8px);
+}
+html[data-theme="milk"] .pl-modal,
+html[data-theme="light"] .pl-modal {
+  background: var(--popover-bg);
+  color: var(--text);
+  box-shadow: 0 28px 68px rgba(20, 18, 15, 0.22), 0 4px 16px rgba(20, 18, 15, 0.08);
+}
+html[data-theme="milk"] .modal-head-row h3,
+html[data-theme="light"] .modal-head-row h3,
+html[data-theme="milk"] .smart-mix-title,
+html[data-theme="light"] .smart-mix-title,
+html[data-theme="milk"] .audit-row-title,
+html[data-theme="light"] .audit-row-title,
+html[data-theme="milk"] .wrapped-kpi-val,
+html[data-theme="light"] .wrapped-kpi-val,
+html[data-theme="milk"] .wrapped-item-title,
+html[data-theme="light"] .wrapped-item-title,
+html[data-theme="milk"] .bl-title,
+html[data-theme="light"] .bl-title,
+html[data-theme="milk"] .custom-bg-file-title,
+html[data-theme="light"] .custom-bg-file-title,
+html[data-theme="milk"] .bg-preset-name,
+html[data-theme="light"] .bg-preset-name {
+  color: var(--text-strong);
+}
+html[data-theme="milk"] .modal-sub,
+html[data-theme="light"] .modal-sub,
+html[data-theme="milk"] .audit-sec-title,
+html[data-theme="light"] .audit-sec-title,
+html[data-theme="milk"] .wrapped-count,
+html[data-theme="light"] .wrapped-count,
+html[data-theme="milk"] .pl-import-hint,
+html[data-theme="light"] .pl-import-hint,
+html[data-theme="milk"] .pl-import-brand,
+html[data-theme="light"] .pl-import-brand,
+html[data-theme="milk"] .bg-presets-empty,
+html[data-theme="light"] .bg-presets-empty,
+html[data-theme="milk"] .bl-empty,
+html[data-theme="light"] .bl-empty,
+html[data-theme="milk"] .search-hint,
+html[data-theme="light"] .search-hint {
+  color: var(--muted);
+}
+
+/* Local Music */
+html[data-theme="milk"] .local-toolbar,
+html[data-theme="light"] .local-toolbar {
+  background: var(--surface-glass);
+  box-shadow: var(--card-shadow);
+}
+html[data-theme="milk"] .net-input,
+html[data-theme="light"] .net-input,
+html[data-theme="milk"] .pl-modal-input,
+html[data-theme="light"] .pl-modal-input {
+  background: var(--surface-card);
+  color: var(--text-strong);
+}
+html[data-theme="milk"] .net-input:focus,
+html[data-theme="light"] .net-input:focus,
+html[data-theme="milk"] .pl-modal-input:focus,
+html[data-theme="light"] .pl-modal-input:focus {
+  background: var(--surface-hover);
+}
+html[data-theme="milk"] .net-input::placeholder,
+html[data-theme="light"] .net-input::placeholder,
+html[data-theme="milk"] .pl-modal-input::placeholder,
+html[data-theme="light"] .pl-modal-input::placeholder {
+  color: var(--dim);
+}
+html[data-theme="milk"] .local-folder-chip,
+html[data-theme="light"] .local-folder-chip {
+  background: var(--surface-card);
+  color: var(--text);
+}
+html[data-theme="milk"] .local-folder-chip button,
+html[data-theme="light"] .local-folder-chip button {
+  color: var(--muted);
+}
+
+/* WEB Wrapped */
+html[data-theme="milk"] .wrapped-kpi,
+html[data-theme="light"] .wrapped-kpi,
+html[data-theme="milk"] .wrapped-col-box,
+html[data-theme="light"] .wrapped-col-box,
+html[data-theme="milk"] .wrapped-hours-bars,
+html[data-theme="light"] .wrapped-hours-bars {
+  background: var(--surface-card);
+}
+html[data-theme="milk"] .wrapped-hbar,
+html[data-theme="light"] .wrapped-hbar {
+  background: var(--surface-active);
+}
+html[data-theme="milk"] .wrapped-hbar.is-peak,
+html[data-theme="light"] .wrapped-hbar.is-peak {
+  background: var(--btn-inv-bg);
+}
+html[data-theme="milk"] .wrapped-thumb,
+html[data-theme="light"] .wrapped-thumb,
+html[data-theme="milk"] .smart-mix-cover,
+html[data-theme="light"] .smart-mix-cover {
+  background: var(--surface-hover);
+  color: var(--muted);
+}
+
+/* Lyric Card Modal */
+html[data-theme="milk"] .lc-preview-wrap,
+html[data-theme="light"] .lc-preview-wrap {
+  background: var(--surface-card);
+}
+html[data-theme="milk"] .lc-line-opt,
+html[data-theme="light"] .lc-line-opt {
+  background: var(--surface-card);
+  color: var(--text);
+}
+html[data-theme="milk"] .lc-line-opt:hover,
+html[data-theme="light"] .lc-line-opt:hover {
+  background: var(--surface-hover);
+  color: var(--text-strong);
+}
+html[data-theme="milk"] .lc-line-opt.is-picked,
+html[data-theme="light"] .lc-line-opt.is-picked {
+  background: var(--btn-inv-bg);
+  color: var(--btn-inv-fg);
+}
+
+/* Playlist Duplicate Audit Modal */
+html[data-theme="milk"] .audit-row,
+html[data-theme="light"] .audit-row {
+  background: var(--surface-card);
+}
+html[data-theme="milk"] .audit-row input[type="checkbox"],
+html[data-theme="light"] .audit-row input[type="checkbox"] {
+  accent-color: var(--btn-inv-bg);
+}
+html[data-theme="milk"] .audit-tag,
+html[data-theme="light"] .audit-tag {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+/* Blacklist & Custom BG Studio */
+html[data-theme="milk"] .bl-list-wrap::before,
+html[data-theme="light"] .bl-list-wrap::before {
+  background: linear-gradient(90deg, transparent 0%, var(--divider) 12%, var(--divider) 88%, transparent 100%);
+}
+html[data-theme="milk"] .bl-item:hover,
+html[data-theme="light"] .bl-item:hover {
+  background: var(--surface-hover);
+}
+html[data-theme="milk"] .bl-thumb,
+html[data-theme="light"] .bl-thumb,
+html[data-theme="milk"] .bl-remove,
+html[data-theme="light"] .bl-remove,
+html[data-theme="milk"] .custom-bg-drop,
+html[data-theme="light"] .custom-bg-drop,
+html[data-theme="milk"] .cbg-filter-pill,
+html[data-theme="light"] .cbg-filter-pill,
+html[data-theme="milk"] .bg-preset-card,
+html[data-theme="light"] .bg-preset-card,
+html[data-theme="milk"] .swap-badge,
+html[data-theme="light"] .swap-badge {
+  background: var(--surface-card);
+  color: var(--text);
+}
+html[data-theme="milk"] .bl-remove:hover,
+html[data-theme="light"] .bl-remove:hover,
+html[data-theme="milk"] .cbg-filter-pill:hover,
+html[data-theme="light"] .cbg-filter-pill:hover,
+html[data-theme="milk"] .bg-preset-card:hover,
+html[data-theme="light"] .bg-preset-card:hover,
+html[data-theme="milk"] .swap-badge:hover,
+html[data-theme="light"] .swap-badge:hover {
+  background: var(--surface-hover);
+  color: var(--text-strong);
+}
+html[data-theme="milk"] .cbg-filter-pill.active,
+html[data-theme="light"] .cbg-filter-pill.active {
+  background: var(--btn-inv-bg);
+  color: var(--btn-inv-fg);
+}
+html[data-theme="milk"] .net-chip,
+html[data-theme="light"] .net-chip {
+  color: var(--muted);
+}
+html[data-theme="milk"] .viewport::-webkit-scrollbar-thumb,
+html[data-theme="light"] .viewport::-webkit-scrollbar-thumb {
+  background: var(--surface-active);
+}
+html[data-theme="milk"] .viewport::-webkit-scrollbar-thumb:hover,
+html[data-theme="light"] .viewport::-webkit-scrollbar-thumb:hover {
+  background: var(--dim);
+}
+
+
+

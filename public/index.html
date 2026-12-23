@@ -1,0 +1,2335 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WEB</title>
+  <link rel="icon" type="image/png" href="/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/css/layout.css" />
+  <link rel="stylesheet" href="/css/player-and-deck.css" />
+  <link rel="stylesheet" href="/css/views.css" />
+  <link rel="stylesheet" href="/css/settings.css" />
+  <link rel="stylesheet" href="/css/overlays.css" />
+  <link rel="stylesheet" href="/css/themes.css" />
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
+</head>
+<body>
+  <!-- Cinematic One-Time Startup Splash Intro -->
+  <div id="splashOverlay" class="splash-overlay" aria-hidden="true">
+    <div id="splashBackdrop" class="splash-backdrop"></div>
+    <div id="splashStage" class="splash-stage">
+      <svg id="splashWebSvg" class="splash-web-svg" viewBox="-32 -32 64 64" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+        <!-- Outer 3 quadrants: weave in with the full web, then smoothly retract/fade out -->
+        <g id="splashWebOuter" class="splash-web-outer">
+          <g transform="rotate(90) translate(-27 -5)">
+            <path class="sw-spoke" d="M27 5L4 5"/><path class="sw-spoke" d="M27 5L7.1 16.5"/><path class="sw-spoke" d="M27 5L15.5 24.9"/>
+            <path class="sw-ring sw-r1" d="M19.4 5Q20.8 6.7 20.4 8.8Q22.5 9.5 23.2 11.6Q25.3 11.2 27 12.6"/>
+            <path class="sw-ring sw-r2" d="M12.6 5Q15.3 8.1 14.5 12.2Q18.4 13.6 19.8 17.5Q23.9 16.7 27 19.4"/>
+            <path class="sw-ring sw-r3" d="M6 5Q10 9.6 8.8 15.5Q14.5 17.5 16.5 23.2Q22.4 22 27 26"/>
+          </g>
+          <g transform="rotate(180) translate(-27 -5)">
+            <path class="sw-spoke" d="M27 5L4 5"/><path class="sw-spoke" d="M27 5L7.1 16.5"/><path class="sw-spoke" d="M27 5L15.5 24.9"/>
+            <path class="sw-ring sw-r1" d="M19.4 5Q20.8 6.7 20.4 8.8Q22.5 9.5 23.2 11.6Q25.3 11.2 27 12.6"/>
+            <path class="sw-ring sw-r2" d="M12.6 5Q15.3 8.1 14.5 12.2Q18.4 13.6 19.8 17.5Q23.9 16.7 27 19.4"/>
+            <path class="sw-ring sw-r3" d="M6 5Q10 9.6 8.8 15.5Q14.5 17.5 16.5 23.2Q22.4 22 27 26"/>
+          </g>
+          <g transform="rotate(270) translate(-27 -5)">
+            <path class="sw-spoke" d="M27 5L4 5"/><path class="sw-spoke" d="M27 5L7.1 16.5"/><path class="sw-spoke" d="M27 5L15.5 24.9"/>
+            <path class="sw-ring sw-r1" d="M19.4 5Q20.8 6.7 20.4 8.8Q22.5 9.5 23.2 11.6Q25.3 11.2 27 12.6"/>
+            <path class="sw-ring sw-r2" d="M12.6 5Q15.3 8.1 14.5 12.2Q18.4 13.6 19.8 17.5Q23.9 16.7 27 19.4"/>
+            <path class="sw-ring sw-r3" d="M6 5Q10 9.6 8.8 15.5Q14.5 17.5 16.5 23.2Q22.4 22 27 26"/>
+          </g>
+        </g>
+
+        <!-- Exact WEB Icon Quadrant: stays after trim and flies into #logoBtn -->
+        <g id="splashWebCore" class="splash-web-core">
+          <g transform="translate(-27 -5)">
+            <path class="sw-spoke" d="M27 5L4 5"/><path class="sw-spoke" d="M27 5L27 28"/><path class="sw-spoke" d="M27 5L7.1 16.5"/><path class="sw-spoke" d="M27 5L15.5 24.9"/>
+            <path class="sw-ring sw-r1" d="M19.4 5Q20.8 6.7 20.4 8.8Q22.5 9.5 23.2 11.6Q25.3 11.2 27 12.6"/>
+            <path class="sw-ring sw-r2" d="M12.6 5Q15.3 8.1 14.5 12.2Q18.4 13.6 19.8 17.5Q23.9 16.7 27 19.4"/>
+            <path class="sw-ring sw-r3" d="M6 5Q10 9.6 8.8 15.5Q14.5 17.5 16.5 23.2Q22.4 22 27 26"/>
+          </g>
+        </g>
+      </svg>
+    </div>
+  </div>
+
+  <div class="window-shell frame-top-left" id="appShell">
+    <!-- GPU-composited clip-path background layer (constant 100vw x 100vh, zero resize lag) -->
+    <div class="bg-layer" id="bgLayer">
+      <canvas id="bgCanvas" class="bg-canvas"></canvas>
+      <div class="bg-scrim"></div>
+    </div>
+
+    <!-- Floating Zero-Shift Toast Notification -->
+    <div id="toast" class="toast" aria-live="polite">
+      <span id="toastIco" class="toast-ico hidden"></span>
+      <span id="toastText"></span>
+    </div>
+
+    <!-- Offscreen universal file pickers (never display:none so WebView2 always fires change) -->
+    <input id="coverFileInput" class="visually-hidden-input" type="file" accept="image/*,.png,.jpg,.jpeg,.webp,.gif,.avif,.bmp,.svg,.ico,.jfif" />
+    <input id="localAudioInput" class="visually-hidden-input" type="file" multiple accept=".mp3,.flac,.wav,.ogg,.m4a,.aac,.opus,audio/*" />
+    <input id="profileFileInput" class="visually-hidden-input" type="file" accept=".json,application/json" />
+
+    <!-- Custom frameless titlebar (clean left drag region, flat macOS traffic lights on right) -->
+    <header class="titlebar">
+      <div class="titlebar-drag" data-tauri-drag-region></div>
+      <div class="win-controls mac-traffic-lights">
+        <button id="winMin" class="mac-dot mac-min" type="button">
+          <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><line x1="4" y1="12" x2="20" y2="12"/></svg>
+        </button>
+        <button id="winMax" class="mac-dot mac-max" type="button">
+          <svg width="8" height="8" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M5 14.2V5h9.2Z"/>
+            <path d="M19 9.8V19H9.8Z"/>
+          </svg>
+        </button>
+        <button id="winClose" class="mac-dot mac-close" type="button">
+          <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><line x1="5.5" y1="5.5" x2="18.5" y2="18.5"/><line x1="18.5" y1="5.5" x2="5.5" y2="18.5"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <!-- Slim Left Rail with sliding spring active pill -->
+      <aside class="rail" id="railEl">
+        <span id="railPill" class="rail-pill" aria-hidden="true"></span>
+
+        <button class="rail-logo" id="logoBtn" data-view="web" type="button">
+          <svg width="24" height="24" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <g id="logoWebPaths">
+              <path d="M4 5H27V28"/>
+              <path d="M27 5L7.1 16.5"/>
+              <path d="M27 5L15.5 24.9"/>
+              <path d="M19.4 5Q20.8 6.7 20.4 8.8Q22.5 9.5 23.2 11.6Q25.3 11.2 27 12.6"/>
+              <path d="M12.6 5Q15.3 8.1 14.5 12.2Q18.4 13.6 19.8 17.5Q23.9 16.7 27 19.4"/>
+              <path d="M6 5Q10 9.6 8.8 15.5Q14.5 17.5 16.5 23.2Q22.4 22 27 26"/>
+            </g>
+          </svg>
+        </button>
+
+        <nav class="rail-nav">
+          <button class="rail-btn active" data-view="home" type="button">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 17.5V6.2c0-.6.42-1.12 1-1.24l9.2-1.92c.78-.16 1.5.43 1.5 1.22v11.24"/>
+              <ellipse cx="6.6" cy="17.8" rx="2.6" ry="2.2"/>
+              <ellipse cx="18.1" cy="15.8" rx="2.6" ry="2.2"/>
+            </svg>
+          </button>
+          <button class="rail-btn" data-view="search" type="button">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="10.8" cy="10.8" r="6.6"/><path d="M15.8 15.8L20 20"/>
+            </svg>
+          </button>
+          <button class="rail-btn" data-view="collection" type="button">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 20.2c-.35 0-.7-.12-1-.35C7.6 17.2 4.5 14.3 4.5 10.2A4.4 4.4 0 0112 7a4.4 4.4 0 017.5 3.2c0 4.1-3.1 7-6.5 9.65-.3.23-.65.35-1 .35z"/>
+            </svg>
+          </button>
+        </nav>
+
+        <div class="rail-sep" aria-hidden="true"></div>
+
+        <!-- Compact Collapsible Playlists Dock (1 featured visible + smooth chevron drawer) -->
+        <div id="railPlaylistsWrap" class="rail-playlists">
+          <div id="railPlPrimary" class="rail-pl-primary"></div>
+          <div id="railPlDrawer" class="rail-pl-drawer">
+            <div class="rail-pl-drawer-inner">
+              <div id="railPlList" class="rail-pl-list"></div>
+              <button id="railPlAddBtn" class="rail-pl-add" type="button">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+          <button id="railPlToggle" class="rail-pl-toggle" type="button">
+            <svg id="railPlChevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9"/>
+            </svg>
+            <svg id="railPlPlus" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="rail-bottom">
+          <button class="rail-btn" data-view="settings" type="button">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/>
+            </svg>
+          </button>
+        </div>
+      </aside>
+
+      <!-- Stage Area -->
+      <div class="stage" id="stageEl">
+        <!-- Ambient Snow / Rain Layer (strictly clipped inside #stageEl, interacts with top of #playerDock) -->
+        <canvas id="atmosphereCanvas" class="atmosphere-canvas" aria-hidden="true"></canvas>
+
+        <!-- Immersive Fullscreen Now Playing Overlay -->
+        <section id="nowPlayingOverlay" class="now-playing hidden">
+          <div class="np-topbar">
+            <!-- Generous corner hotspot reveals Zen Eye smoothly on hover when hidden -->
+            <div class="np-zen-zone">
+              <button id="npCloseBtn" class="np-icon-btn" type="button">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="6 9 12 15 18 9"/>
+                </svg>
+              </button>
+              <button id="npZenBtn" class="np-icon-btn np-zen-btn" type="button">
+                <svg id="zenEyeOpen" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </svg>
+                <svg id="zenEyeClosed" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94"/>
+                  <path d="M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19"/>
+                  <line x1="1" y1="1" x2="23" y2="23"/>
+                </svg>
+              </button>
+            </div>
+
+            <!-- Collapsible Shader Switcher (minimal chevron toggle -> smooth expanding pill tray) -->
+            <div class="np-shader-dock" id="npShaderDock">
+              <div class="np-shader-tray" id="npShaderTray">
+                <div class="np-shader-pills" id="npShaderPills">
+              <!-- Grainient: fluid dual waves -->
+              <button class="np-shader-btn" data-bg="grainient" type="button">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 9c3-3 6 3 9 0s6 3 9 0"/><path d="M3 15c3-3 6 3 9 0s6 3 9 0"/>
+                </svg>
+              </button>
+              <!-- Dither: Bayer dot grid -->
+              <button class="np-shader-btn" data-bg="dither" type="button">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                  <circle cx="6" cy="6" r="1.8"/><circle cx="12" cy="6" r="1.3"/><circle cx="18" cy="6" r="1.8"/>
+                  <circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="2.1"/><circle cx="18" cy="12" r="1.3"/>
+                  <circle cx="6" cy="18" r="1.8"/><circle cx="12" cy="18" r="1.3"/><circle cx="18" cy="18" r="1.8"/>
+                </svg>
+              </button>
+              <!-- Aurora: northern light curtain arcs -->
+              <button class="np-shader-btn" data-bg="aurora" type="button">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 17c2-7 6-11 8-11s6 4 8 11"/><path d="M7 18c1.5-4.5 3.5-7 5-7s3.5 2.5 5 7" opacity="0.6"/>
+                </svg>
+              </button>
+              <!-- Heatwave: rising thermal plumes -->
+              <button class="np-shader-btn" data-bg="heatwave" type="button">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M7 19c1.5-3-1.5-5 0-8s-1.5-4 0-6"/><path d="M12 19c1.5-3-1.5-5 0-8s-1.5-4 0-6"/><path d="M17 19c1.5-3-1.5-5 0-8s-1.5-4 0-6"/>
+                </svg>
+              </button>
+              <!-- Micro Slats: vertical louvers -->
+              <button class="np-shader-btn" data-bg="microslats" type="button">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="5" y1="4" x2="5" y2="20"/><line x1="9.6" y1="4" x2="9.6" y2="20"/><line x1="14.3" y1="4" x2="14.3" y2="20"/><line x1="19" y1="4" x2="19" y2="20"/>
+                </svg>
+              </button>
+              <!-- Shape Waves: geometric diamond + circle -->
+              <button class="np-shader-btn" data-bg="shapewaves" type="button">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+                  <polygon points="12 3 20 12 12 21 4 12"/><circle cx="12" cy="12" r="2.6"/>
+                </svg>
+              </button>
+              <!-- Iridescence: prism halo -->
+              <button class="np-shader-btn" data-bg="iridescence" type="button">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="7.5"/><path d="M12 4.5a7.5 7.5 0 010 15" opacity="0.5"/><circle cx="12" cy="12" r="2.5"/>
+                </svg>
+              </button>
+              <!-- ASCII: terminal hash -->
+              <button class="np-shader-btn" data-bg="ascii" type="button">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/>
+                  <line x1="10" y1="4" x2="8" y2="20"/><line x1="16" y1="4" x2="14" y2="20"/>
+                </svg>
+              </button>
+              <!-- CRT: horizontal scanlines -->
+              <button class="np-shader-btn" data-bg="crt" type="button">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="10" x2="20" y2="10"/>
+                  <line x1="4" y1="14" x2="20" y2="14"/><line x1="4" y1="18" x2="20" y2="18"/>
+                </svg>
+              </button>
+              <!-- Pixel Blast: pixel cluster burst -->
+              <button class="np-shader-btn" data-bg="pixel-blast" type="button">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                  <rect x="4" y="4" width="4" height="4" rx="0.8"/><rect x="10" y="10" width="4" height="4" rx="0.8"/>
+                  <rect x="16" y="4" width="4" height="4" rx="0.8"/><rect x="4" y="16" width="4" height="4" rx="0.8"/>
+                  <rect x="16" y="16" width="4" height="4" rx="0.8"/><rect x="10" y="4" width="3" height="3" rx="0.6" opacity="0.5"/>
+                  <rect x="10" y="17" width="3" height="3" rx="0.6" opacity="0.5"/>
+                </svg>
+              </button>
+              <!-- Letter Glitch: monospace matrix -->
+              <button class="np-shader-btn" data-bg="letter-glitch" type="button">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 18l4-12 4 12"/><line x1="5.5" y1="14" x2="10.5" y2="14"/>
+                  <path d="M15 8h5l-5 10h5"/>
+                </svg>
+              </button>
+              <!-- Side Rays: angled corner light shafts -->
+              <button class="np-shader-btn" data-bg="side-rays" type="button">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="20" y1="4" x2="5" y2="19"/><line x1="20" y1="4" x2="4" y2="12"/>
+                  <line x1="20" y1="4" x2="12" y2="20"/>
+                </svg>
+              </button>
+                </div>
+              </div>
+              <button id="npShaderToggleBtn" class="np-icon-btn np-shader-toggle" type="button" aria-label="Выбор фона">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="15 18 9 12 15 6"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="np-content">
+            <div class="np-art-wrap cover-drop-target" id="npArtWrap">
+              <img id="npCoverBloom" class="np-cover-bloom" alt="" aria-hidden="true" />
+              <img id="npCover" class="np-cover" alt="" />
+              <div class="cover-drop-overlay" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3.5" y="4.5" width="17" height="15" rx="3.5"/>
+                  <circle cx="9" cy="10" r="1.5"/>
+                  <path d="M4.5 17l4.8-4.8a1.4 1.4 0 012 0l3.2 3.2 1.8-1.8a1.4 1.4 0 012 0l2.2 2.2"/>
+                </svg>
+              </div>
+            </div>
+            <div class="np-info">
+              <div id="npSource" class="np-source"></div>
+              <h1 id="npTitle" class="np-title shimmer-title">—</h1>
+              <button id="npArtist" class="np-artist" type="button">—</button>
+              <div class="np-actions">
+                <button id="npLikeBtn" class="like-btn np-heart-btn" type="button">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 20.5s-7.5-4.7-7.5-10.2A4.3 4.3 0 0112 7.2a4.3 4.3 0 017.5 3.1c0 5.5-7.5 10.2-7.5 10.2z"/>
+                  </svg>
+                </button>
+                <button id="npAddPlBtn" class="icon-btn np-add-pl" type="button">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+                  </svg>
+                </button>
+                <button id="npBanBtn" class="icon-btn np-ban-btn" type="button">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="8.5"/><line x1="6.2" y1="6.2" x2="17.8" y2="17.8"/>
+                  </svg>
+                </button>
+                <button id="npSilkBtn" class="icon-btn np-silk-btn" type="button">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="12" y1="2.5" x2="12" y2="21.5"/>
+                    <line x1="3.8" y1="7.25" x2="20.2" y2="16.75"/>
+                    <line x1="20.2" y1="7.25" x2="3.8" y2="16.75"/>
+                    <path d="M12 3.6Q15.3 6.3 19.3 7.8Q18.5 12 19.3 16.2Q15.3 17.7 12 20.4Q8.7 17.7 4.7 16.2Q5.5 12 4.7 7.8Q8.7 6.3 12 3.6Z"/>
+                    <path d="M12 8L15.5 10V14L12 16L8.5 14V10Z"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Fullscreen Interactive Silk Flow Visualizer -->
+        <section id="flowWebOverlay" class="flow-web-overlay hidden">
+          <div class="fw-topbar">
+            <button id="flowWebCloseBtn" class="np-icon-btn" type="button">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+              </svg>
+            </button>
+
+            <div class="fw-center-controls">
+              <div class="flow-modes fw-modes" id="flowWebModeSeg">
+                <button class="flow-mode-btn" data-mode="familiar" type="button">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 20s-7-4.4-7-9.6A4 4 0 0112 7.5a4 4 0 017 2.9c0 5.2-7 9.6-7 9.6z"/>
+                  </svg>
+                  <span class="flow-mode-label">Знакомое</span>
+                </button>
+                <button class="flow-mode-btn active" data-mode="balance" type="button">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="2.2"/>
+                    <circle cx="12" cy="12" r="8.2" stroke-dasharray="3.5 2.8"/>
+                    <line x1="12" y1="3.8" x2="12" y2="9.8"/><line x1="12" y1="14.2" x2="12" y2="20.2"/>
+                    <line x1="3.8" y1="12" x2="9.8" y2="12"/><line x1="14.2" y1="12" x2="20.2" y2="12"/>
+                  </svg>
+                  <span class="flow-mode-label">Баланс</span>
+                </button>
+                <button class="flow-mode-btn" data-mode="discover" type="button">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="8.5"/>
+                    <polygon points="15.5 8.5 13.4 13.4 8.5 15.5 10.6 10.6 15.5 8.5"/>
+                  </svg>
+                  <span class="flow-mode-label">Открытия</span>
+                </button>
+              </div>
+
+              <div class="fw-vibe-bar" id="fwVibeBar">
+                <div class="fw-vibe-group" id="flowMoodSeg">
+                  <button class="fw-chip active" data-mood="any" type="button" aria-label="Любое настроение">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M12 3.2l1.8 5.4L19.2 10.4l-5.4 1.8L12 17.6l-1.8-5.4-5.4-1.8 5.4-1.8L12 3.2z"/>
+                      <path d="M18.5 16.5l.7 2 .7-2 2-.7-2-.7-.7-2-.7 2-2 .7 2 .7z"/>
+                    </svg>
+                    <span class="fw-chip-tip">Любое</span>
+                  </button>
+                  <button class="fw-chip" data-mood="calm" type="button" aria-label="Спокойное">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M3 10c2.2-2.2 4.8-2.2 7 0s4.8 2.2 7 0 3.2-1.2 4 0"/>
+                      <path d="M3 15.5c2.2-2.2 4.8-2.2 7 0s4.8 2.2 7 0 3.2-1.2 4 0"/>
+                    </svg>
+                    <span class="fw-chip-tip">Спокойное</span>
+                  </button>
+                  <button class="fw-chip" data-mood="energy" type="button" aria-label="Бодрое">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                      <polygon points="13.5 2.5 5 13.5 11.5 13.5 10.5 21.5 19 10.5 12.5 10.5 13.5 2.5"/>
+                    </svg>
+                    <span class="fw-chip-tip">Бодрое</span>
+                  </button>
+                  <button class="fw-chip" data-mood="sad" type="button" aria-label="Грустное">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M12 3.5C12 3.5 6.5 10.2 6.5 14.3a5.5 5.5 0 0011 0C17.5 10.2 12 3.5 12 3.5z"/>
+                    </svg>
+                    <span class="fw-chip-tip">Грустное</span>
+                  </button>
+                  <button class="fw-chip" data-mood="night" type="button" aria-label="Ночное">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M19.8 14.6A8 8 0 119.4 4.2a6.4 6.4 0 0010.4 10.4z"/>
+                    </svg>
+                    <span class="fw-chip-tip">Ночное</span>
+                  </button>
+                </div>
+                <span class="fw-vibe-sep" aria-hidden="true"></span>
+                <div class="fw-vibe-group" id="flowLangSeg">
+                  <button class="fw-chip active" data-lang="any" type="button" aria-label="Все языки">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="12" cy="12" r="8.5"/>
+                      <line x1="3.5" y1="12" x2="20.5" y2="12"/>
+                      <path d="M12 3.5a12.5 12.5 0 010 17 12.5 12.5 0 010-17z"/>
+                    </svg>
+                    <span class="fw-chip-tip">Все языки</span>
+                  </button>
+                  <button class="fw-chip fw-chip-mono" data-lang="ru" type="button" aria-label="Русский">
+                    <span class="fw-mono-txt">RU</span>
+                    <span class="fw-chip-tip">Русский</span>
+                  </button>
+                  <button class="fw-chip fw-chip-mono" data-lang="foreign" type="button" aria-label="Иностранный">
+                    <span class="fw-mono-txt">EN</span>
+                    <span class="fw-chip-tip">Иностранный</span>
+                  </button>
+                </div>
+              </div>
+
+              <div id="fwSeedPill" class="fw-seed-pill hidden">
+                <span id="fwSeedText" class="fw-seed-text"></span>
+                <button id="fwSeedClearBtn" class="fw-seed-clear" type="button">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <button id="flowWebRefreshBtn" class="np-icon-btn fw-refresh-btn" type="button">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19.5 13.5A7.5 7.5 0 1117.3 6.7"/>
+                <path d="M19.5 8.5v-5h-5"/>
+              </svg>
+            </button>
+          </div>
+
+          <div id="flowWebStage" class="fw-stage">
+            <canvas id="flowWebCanvas" class="fw-canvas"></canvas>
+            <div id="flowWebNodes" class="fw-nodes"></div>
+            <div id="flowWebHoverPill" class="fw-hover-pill glass-surface">
+              <span id="flowWebHoverTag" class="fw-hover-tag"></span>
+              <div id="flowWebHoverTitle" class="fw-hover-title"></div>
+              <div id="flowWebHoverArtist" class="fw-hover-artist"></div>
+              <div id="flowWebHoverReason" class="fw-hover-reason hidden"></div>
+            </div>
+          </div>
+        </section>
+
+        <main class="viewport" id="viewport">
+          <!-- WEB STUDIO VIEW: Ultra-Minimalist Vinyl Disc + Live Synced Lyrics + Zen Eye -->
+          <section id="viewWeb" class="view web-view hidden">
+            <div class="web-zen-zone">
+              <button id="webZenBtn" class="np-icon-btn web-zen-btn" type="button">
+                <svg id="webZenEyeOpen" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M1.5 12s3.8-6.8 10.5-6.8S22.5 12 22.5 12s-3.8 6.8-10.5 6.8S1.5 12 1.5 12z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </svg>
+                <svg id="webZenEyeClosed" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94"/>
+                  <path d="M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19"/>
+                  <line x1="2" y1="2" x2="22" y2="22"/>
+                </svg>
+              </button>
+            </div>
+            <div id="webDeckLayout" class="web-deck-layout">
+              <div class="vinyl-col">
+                <div id="vinylStage" class="vinyl-stage cover-drop-target">
+                  <img id="vinylBloom" class="vinyl-bloom" alt="" aria-hidden="true" />
+                  <div id="vinylDisc" class="vinyl-disc">
+                    <div class="vinyl-grooves"></div>
+                    <div class="vinyl-sheen"></div>
+                    <div class="vinyl-label-wrap">
+                      <img id="vinylLabel" class="vinyl-label" alt="" />
+                      <div class="vinyl-hole"></div>
+                    </div>
+                  </div>
+                  <div id="vinylScrubHint" class="vinyl-scrub-hint"></div>
+                </div>
+                <div class="deck-meta">
+                  <h2 id="deckTitle" class="deck-title shimmer-title">Ничего не играет</h2>
+                  <button id="deckArtist" class="deck-artist" type="button" disabled>Выбери трек или нажми на пластинку</button>
+                </div>
+              </div>
+
+              <div class="lyrics-col">
+                <div id="lyricsToolsBar" class="lyrics-tools-bar hidden">
+                  <button id="webLyricsTrBtn" class="np-icon-btn lyrics-tool-btn" type="button">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M5 8l6 6"/><path d="M4 14l6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/>
+                      <path d="M22 22l-5-10-5 10"/><path d="M14 18h6"/>
+                    </svg>
+                  </button>
+                  <button id="webShareCardBtn" class="np-icon-btn lyrics-tool-btn" type="button">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M10 11H6a1 1 0 01-1-1V7a1 1 0 011-1h3a1 1 0 011 1v6c0 2.5-1.5 4.2-4 5"/>
+                      <path d="M19 11h-4a1 1 0 01-1-1V7a1 1 0 011-1h3a1 1 0 011 1v6c0 2.5-1.5 4.2-4 5"/>
+                    </svg>
+                  </button>
+                </div>
+                <div id="lyricsBox" class="lyrics-box"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- HOME VIEW -->
+          <section id="viewHome" class="view">
+            <div class="wave-hero">
+              <div class="wave-center">
+                <button id="wavePlayBtn" class="wave-title-btn" type="button">
+                  <span id="wavePlayIcon" class="wave-tri">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M9.8 5.25C8.35 4.41 6.5 5.46 6.5 7.14v9.72c0 1.68 1.85 2.73 3.3 1.89l8.42-4.86c1.45-.84 1.45-2.94 0-3.78L9.8 5.25z"/></svg>
+                  </span>
+                  <span>Silk</span>
+                </button>
+                <div class="flow-modes" id="flowModeSeg">
+                  <button class="flow-mode-btn" data-mode="familiar" type="button">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M12 20s-7-4.4-7-9.6A4 4 0 0112 7.5a4 4 0 017 2.9c0 5.2-7 9.6-7 9.6z"/>
+                    </svg>
+                    <span class="flow-mode-label">Знакомое</span>
+                  </button>
+                  <button class="flow-mode-btn active" data-mode="balance" type="button">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="12" cy="12" r="2.2"/>
+                      <circle cx="12" cy="12" r="8.2" stroke-dasharray="3.5 2.8"/>
+                      <line x1="12" y1="3.8" x2="12" y2="9.8"/><line x1="12" y1="14.2" x2="12" y2="20.2"/>
+                      <line x1="3.8" y1="12" x2="9.8" y2="12"/><line x1="14.2" y1="12" x2="20.2" y2="12"/>
+                    </svg>
+                    <span class="flow-mode-label">Баланс</span>
+                  </button>
+                  <button class="flow-mode-btn" data-mode="discover" type="button">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="12" cy="12" r="8.5"/>
+                      <polygon points="15.5 8.5 13.4 13.4 8.5 15.5 10.6 10.6 15.5 8.5"/>
+                    </svg>
+                    <span class="flow-mode-label">Открытия</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="page-pad">
+              <!-- Smart Auto-Mixes & Fresh Releases -->
+              <div id="homeSmartWrap" class="hidden" style="margin-bottom: 34px;">
+                <div class="sec-head">
+                  <h2>Для тебя</h2>
+                </div>
+                <div id="homeSmartMixesRow" class="smart-mixes-row"></div>
+                <div id="homeFreshWrap" class="hidden" style="margin-top: 24px;">
+                  <div class="sec-head">
+                    <h2>Новые релизы твоих артистов</h2>
+                    <div class="carousel-nav">
+                      <button class="car-btn" data-target="homeFreshRow" data-dir="-1" type="button"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
+                      <button class="car-btn" data-target="homeFreshRow" data-dir="1" type="button"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button>
+                    </div>
+                  </div>
+                  <div id="homeFreshRow" class="h-scroll album-carousel"></div>
+                </div>
+                <div id="homeBecauseWrap" class="hidden"></div>
+                <div id="homeNewArtistsWrap" class="hidden" style="margin-top: 28px;">
+                  <div class="sec-head">
+                    <h2>Новые для тебя артисты</h2>
+                    <div class="carousel-nav">
+                      <button class="car-btn" data-target="homeNewArtistsRow" data-dir="-1" type="button"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
+                      <button class="car-btn" data-target="homeNewArtistsRow" data-dir="1" type="button"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button>
+                    </div>
+                  </div>
+                  <div id="homeNewArtistsRow" class="h-scroll circle-carousel"></div>
+                </div>
+              </div>
+
+              <div class="sec-head">
+                <h2>Артисты</h2>
+                <div class="carousel-nav">
+                  <button class="car-btn" data-target="homeArtistsRow" data-dir="-1" type="button"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
+                  <button class="car-btn" data-target="homeArtistsRow" data-dir="1" type="button"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button>
+                </div>
+              </div>
+              <div id="homeArtistsRow" class="h-scroll circle-carousel"></div>
+
+              <div class="sec-head" style="margin-top: 34px;">
+                <h2>Рекомендуем новинки</h2>
+                <div class="carousel-nav">
+                  <button class="car-btn" data-target="homeCardsRow" data-dir="-1" type="button"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
+                  <button class="car-btn" data-target="homeCardsRow" data-dir="1" type="button"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button>
+                </div>
+              </div>
+              <div id="homeCardsRow" class="h-scroll album-carousel"></div>
+
+              <div class="sec-head" style="margin-top: 36px;">
+                <h2>Чарт</h2>
+              </div>
+              <div class="tracks-header">
+                <span style="text-align:center;">#</span>
+                <span class="th-title">Название</span>
+                <span></span>
+                <span></span>
+                <span></span>
+                <span></span>
+                <span></span>
+                <span style="text-align:right;">Время</span>
+              </div>
+              <div id="homeTracksList" class="tracks-list"></div>
+            </div>
+          </section>
+
+          <!-- SEARCH VIEW -->
+          <section id="viewSearch" class="view hidden">
+            <div class="page-pad">
+              <div class="search-header">
+                <form id="searchForm" class="search-pill glass-surface">
+                  <svg class="search-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/>
+                  </svg>
+                  <input
+                    id="searchInput"
+                    type="text"
+                    placeholder="Поиск трека, артиста или ссылка..."
+                    autocomplete="off"
+                  />
+                  <span id="urlDetectBadge" class="url-badge hidden"></span>
+                  <button id="searchClear" class="search-clear hidden" type="button">×</button>
+                </form>
+
+                <div class="source-switch glass-surface">
+                  <button class="src-btn active" data-source="soundcloud" type="button">
+                    <svg class="brand-ico sc" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M1.175 12.222c-.082 0-.15.066-.162.148L.75 14.5l.263 2.087c.012.082.08.148.162.148s.15-.066.162-.148L1.64 14.5l-.303-2.13c-.012-.082-.08-.148-.162-.148zm1.98-.938c-.1 0-.18.08-.19.18l-.23 3.036.23 2.087c.01.1.09.18.19.18s.18-.08.19-.18l.26-2.087-.26-3.036c-.01-.1-.09-.18-.19-.18zm2.01-.434c-.11 0-.2.09-.21.2l-.2 3.45.2 2.08c.01.11.1.2.21.2s.2-.09.21-.2l.23-2.08-.23-3.45c-.01-.11-.1-.2-.21-.2zm2.04-1.35c-.12 0-.22.1-.23.22l-.18 4.78.18 2.07c.01.12.11.22.23.22s.22-.1.23-.22l.2-2.07-.2-4.78c-.01-.12-.11-.22-.23-.22zm2.07-.75c-.13 0-.24.11-.25.24l-.15 5.51.15 2.07c.01.13.12.24.25.24s.24-.11.25-.24l.17-2.07-.17-5.51c-.01-.13-.12-.24-.25-.24zm2.16-1.15c-.14 0-.26.12-.27.26l-.12 6.64.12 2.07c.01.14.13.26.27.26s.26-.12.27-.26l.14-2.07-.14-6.64c-.01-.14-.13-.26-.27-.26zm8.41 3.74c-.38 0-.75.08-1.08.22-.23-2.55-2.36-4.56-4.97-4.56-.64 0-1.26.13-1.82.35-.21.08-.27.17-.27.34v8.82c0 .18.14.32.32.33h7.82c1.54 0 2.79-1.25 2.79-2.75s-1.25-2.75-2.79-2.75z"/>
+                    </svg>
+                  </button>
+                  <button class="src-btn" data-source="spotify" type="button">
+                    <svg class="brand-ico sp" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2zm4.586 14.424c-.18.295-.563.387-.857.207-2.35-1.434-5.305-1.76-8.786-.963-.335.077-.67-.133-.746-.469-.077-.335.132-.67.469-.746 3.809-.87 7.076-.496 9.713 1.115.293.18.386.563.207.856zm1.223-2.723c-.226.367-.706.482-1.072.257-2.687-1.652-6.785-2.131-9.965-1.166-.413.127-.848-.106-.973-.517-.125-.413.108-.848.52-.973 3.632-1.102 8.147-.568 11.234 1.328.366.226.48.707.256 1.071zm.105-2.835C14.692 8.95 9.375 8.775 6.297 9.71c-.493.15-1.016-.128-1.166-.62-.149-.493.129-1.016.621-1.166 3.532-1.073 9.404-.865 13.115 1.338.445.264.59.838.327 1.282-.264.443-.839.59-1.28.322z"/>
+                    </svg>
+                  </button>
+                  <button class="src-btn src-lyrics-btn" data-source="lyrics" type="button">
+                    <svg class="brand-ico lyr" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M5 7h14"/><path d="M5 12h10"/><path d="M5 17h7"/><circle cx="17.5" cy="16.5" r="2.5"/><path d="M20 16.5V11"/>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <div id="searchEmpty" class="search-empty">
+                <div id="recentSearchesWrap" class="recent-wrap hidden">
+                  <div class="recent-label">Недавние запросы</div>
+                  <div id="recentChips" class="quick-chips"></div>
+                </div>
+                <p class="search-hint">Введи название трека, артиста или вставь прямую ссылку.</p>
+                <div class="quick-chips">
+                  <button class="q-chip glass-surface" data-q="Daft Punk" data-src="soundcloud" type="button">Daft Punk</button>
+                  <button class="q-chip glass-surface" data-q="The Weeknd" data-src="spotify" type="button">The Weeknd</button>
+                  <button class="q-chip glass-surface" data-q="Fred again.." data-src="soundcloud" type="button">Fred again..</button>
+                  <button class="q-chip glass-surface" data-q="CUPSIZE" data-src="spotify" type="button">CUPSIZE</button>
+                </div>
+              </div>
+
+              <div id="searchTopSplit" class="top-split hidden">
+                <div>
+                  <div class="sec-head"><h2>Лучший результат</h2></div>
+                  <div id="topResultCard" class="top-result-card glass-surface"></div>
+                </div>
+                <div>
+                  <div class="sec-head"><h2>Треки</h2></div>
+                  <div id="searchTopTracks" class="tracks-list"></div>
+                </div>
+              </div>
+
+              <div id="searchArtistsWrap" class="hidden" style="margin-top: 32px;">
+                <div class="sec-head"><h2>Артисты</h2></div>
+                <div id="searchArtistsRow" class="h-scroll circle-carousel"></div>
+              </div>
+
+              <div id="searchTracksWrap" class="hidden" style="margin-top: 32px;">
+                <div class="sec-head"><h2 id="searchTracksTitle">Все треки</h2></div>
+                <div id="searchTracksList" class="tracks-list"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- COLLECTION VIEW (Tracks + Liked Artists + Playlists) -->
+          <section id="viewCollection" class="view hidden">
+            <div class="page-pad">
+              <div class="col-hero glass-surface">
+                <div class="col-hero-icon">
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="#fff">
+                    <path d="M12 20.5s-7.5-4.7-7.5-10.2A4.3 4.3 0 0112 7.2a4.3 4.3 0 017.5 3.1c0 5.5-7.5 10.2-7.5 10.2z"/>
+                  </svg>
+                </div>
+                <div class="col-hero-text">
+                  <h1 id="colHeroTitle">Любимое</h1>
+                  <p id="colMeta" class="col-meta">0 треков</p>
+                </div>
+
+                <div class="col-hero-right">
+                  <div class="seg-control col-tabs" id="colTabs">
+                    <span class="col-tabs-pill" id="colTabsPill" aria-hidden="true"></span>
+                    <button class="seg-btn seg-ico active" data-col-tab="tracks" type="button">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>
+                      </svg>
+                    </button>
+                    <button class="seg-btn seg-ico" data-col-tab="artists" type="button">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/>
+                      </svg>
+                    </button>
+                    <button class="seg-btn seg-ico" data-col-tab="playlists" type="button">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="15" y2="12"/><line x1="4" y1="18" x2="11" y2="18"/>
+                        <line x1="17" y1="15" x2="17" y2="21"/><line x1="14" y1="18" x2="20" y2="18"/>
+                      </svg>
+                    </button>
+                    <button class="seg-btn seg-ico" data-col-tab="history" type="button">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="8.5"/><polyline points="12 7.5 12 12 15 14"/>
+                      </svg>
+                    </button>
+                    <button class="seg-btn seg-ico" data-col-tab="offline" type="button">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 4v11"/><polyline points="7.5 10.5 12 15 16.5 10.5"/><path d="M4.5 19h15"/>
+                      </svg>
+                    </button>
+                    <button class="seg-btn seg-ico" data-col-tab="local" type="button">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3.5 7.5a2 2 0 012-2h4.2l2 2.2h6.8a2 2 0 012 2v7.8a2 2 0 01-2 2h-13a2 2 0 01-2-2V7.5z"/>
+                      </svg>
+                    </button>
+                  </div>
+
+                  <button id="wrappedOpenBtn" class="pl-action-ico glass-surface" type="button">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                      <line x1="6" y1="19" x2="6" y2="12"/><line x1="12" y1="19" x2="12" y2="6"/><line x1="18" y1="19" x2="18" y2="9"/>
+                    </svg>
+                  </button>
+
+                  <button id="colPlayAll" class="play-fab-btn hidden" type="button">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="margin-left: 1.5px;">
+                      <path d="M9.8 5.25C8.35 4.41 6.5 5.46 6.5 7.14v9.72c0 1.68 1.85 2.73 3.3 1.89l8.42-4.86c1.45-.84 1.45-2.94 0-3.78L9.8 5.25z"/>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Sub-pane 1: Liked Tracks -->
+              <div id="colPaneTracks" class="col-pane">
+                <div id="colFilterWrap" class="col-filter-wrap hidden">
+                  <div class="search-pill glass-surface col-filter-pill">
+                    <svg class="search-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/>
+                    </svg>
+                    <input id="colFilterInput" type="text" placeholder="Фильтр в любимом..." autocomplete="off" />
+                  </div>
+                </div>
+                <div id="likedTracksList" class="tracks-list"></div>
+                <div id="likedEmpty" class="search-empty hidden">
+                  <p class="search-hint">Нажимай на сердечко у треков — они появятся здесь.</p>
+                </div>
+              </div>
+
+              <!-- Sub-pane 2: Liked Artists -->
+              <div id="colPaneArtists" class="col-pane hidden">
+                <div id="likedArtistsGrid" class="liked-artists-grid"></div>
+                <div id="likedArtistsEmpty" class="search-empty hidden">
+                  <p class="search-hint">Лайкай любимых артистов на их страницах — они появятся здесь.</p>
+                </div>
+              </div>
+
+              <!-- Sub-pane 3: User Playlists -->
+              <div id="colPanePlaylists" class="col-pane hidden">
+                <div id="playlistsGrid" class="playlists-grid"></div>
+              </div>
+
+              <!-- Sub-pane 4: Recently Played History -->
+              <div id="colPaneHistory" class="col-pane hidden">
+                <div id="historyTracksList" class="tracks-list"></div>
+                <div id="historyEmpty" class="search-empty hidden">
+                  <p class="search-hint">Здесь появится история треков, которые ты слушал.</p>
+                </div>
+              </div>
+
+              <!-- Sub-pane 5: Offline Saved Tracks -->
+              <div id="colPaneOffline" class="col-pane hidden">
+                <div id="offlineTracksList" class="tracks-list"></div>
+                <div id="offlineEmpty" class="search-empty hidden">
+                  <p class="search-hint">Нажми ПКМ по любому треку → «Сохранить офлайн» для мгновенного воспроизведения без сети.</p>
+                </div>
+              </div>
+
+              <!-- Sub-pane 6: Local Audio Library (MP3 / FLAC / WAV / M4A) -->
+              <div id="colPaneLocal" class="col-pane hidden">
+                <div class="local-toolbar glass-surface">
+                  <input id="localFolderInput" class="net-input local-folder-input" type="text" placeholder="Путь к папке с музыкой (например C:\Users\...\Music)" autocomplete="off" />
+                  <button id="localAddFolderBtn" class="pill-btn pill-ico" type="button" aria-label="Добавить папку">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M3.5 7.5a2 2 0 0 1 2-2h4.2l2 2.2h6.8a2 2 0 0 1 2 2v7.8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2V7.5z"/>
+                      <line x1="12" y1="11" x2="12" y2="16"/><line x1="9.5" y1="13.5" x2="14.5" y2="13.5"/>
+                    </svg>
+                    <span class="ico-tip">Добавить папку</span>
+                  </button>
+                  <button id="localUploadBtn" class="pill-btn pill-ico primary" type="button" aria-label="Загрузить файлы">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M12 15.5V4"/><polyline points="7.5 8.5 12 4 16.5 8.5"/><path d="M4.5 19.5h15"/>
+                    </svg>
+                    <span class="ico-tip">Загрузить файлы</span>
+                  </button>
+                </div>
+                <div id="localFoldersChips" class="local-folders-chips"></div>
+                <div id="localTracksList" class="tracks-list"></div>
+                <div id="localEmpty" class="search-empty hidden">
+                  <p class="search-hint">Добавь папку с MP3/FLAC или загрузи аудиофайлы напрямую.</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- PLAYLIST VIEW -->
+          <section id="viewPlaylist" class="view hidden">
+            <div class="artist-banner">
+              <button id="plBackBtn" class="back-icon-btn glass-surface" type="button">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>
+                </svg>
+              </button>
+              <div class="artist-hero-row">
+                <div id="plCoverWrap" class="pl-hero-cover-wrap cover-drop-target"></div>
+                <div class="artist-hero-info" style="min-width: 0;">
+                  <div class="artist-badge"><span>Плейлист</span></div>
+                  <div class="pl-title-row">
+                    <h1 id="plTitle" class="pl-title-text"></h1>
+                    <input id="plTitleInput" class="pl-title-input hidden" type="text" maxlength="60" autocomplete="off" />
+                  </div>
+                  <div id="plMeta" class="artist-stats"></div>
+                  <div class="artist-actions">
+                    <button id="plPlayAll" class="play-fab-btn" type="button">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="margin-left: 1.5px;">
+                        <path d="M9.8 5.25C8.35 4.41 6.5 5.46 6.5 7.14v9.72c0 1.68 1.85 2.73 3.3 1.89l8.42-4.86c1.45-.84 1.45-2.94 0-3.78L9.8 5.25z"/>
+                      </svg>
+                    </button>
+                    <button id="plShuffleBtn" class="pl-action-ico glass-surface" type="button">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M16.5 4.5H20V8"/><path d="M4 18.5c4.2 0 6.2-3.5 8-6.5s3.8-7.5 8-7.5"/>
+                        <path d="M16.5 19.5H20V16"/><path d="M4 5.5c3 0 4.8 1.8 6.2 4.2"/><path d="M13.8 14.3c1.5 2.4 3.2 4.2 6.2 4.2"/>
+                      </svg>
+                    </button>
+                    <button id="plSilkBtn" class="pl-action-ico glass-surface" type="button">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="12" y1="2.5" x2="12" y2="21.5"/>
+                        <line x1="3.8" y1="7.25" x2="20.2" y2="16.75"/>
+                        <line x1="20.2" y1="7.25" x2="3.8" y2="16.75"/>
+                        <path d="M12 3.6Q15.3 6.3 19.3 7.8Q18.5 12 19.3 16.2Q15.3 17.7 12 20.4Q8.7 17.7 4.7 16.2Q5.5 12 4.7 7.8Q8.7 6.3 12 3.6Z"/>
+                        <path d="M12 8L15.5 10V14L12 16L8.5 14V10Z"/>
+                      </svg>
+                    </button>
+                    <button id="plMoreBtn" class="pl-action-ico glass-surface" type="button">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                        <circle cx="5.5" cy="12" r="1.75"/><circle cx="12" cy="12" r="1.75"/><circle cx="18.5" cy="12" r="1.75"/>
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="page-pad" style="padding-top: 8px;">
+              <div id="playlistTracksList" class="tracks-list"></div>
+              <div id="playlistEmpty" class="search-empty hidden">
+                <p class="search-hint">Нажимай на «+» у любого трека, чтобы добавить его в этот плейлист.</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- SETTINGS (Icon-only tabs & controls, partial hairline dividers, zero box outlines) -->
+          <section id="viewSettings" class="view hidden">
+            <div class="prefs-container">
+              <header class="prefs-top">
+                <h1>Настройки</h1>
+                <div class="prefs-tabs glass-surface">
+                  <button class="prefs-tab active" data-pref-tab="bg" type="button">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M12 3c.8 4.6 4.4 8.2 9 9-4.6.8-8.2 4.4-9 9-.8-4.6-4.4-8.2-9-9 4.6-.8 8.2-4.4 9-9z"/>
+                    </svg>
+                  </button>
+                  <button class="prefs-tab" data-pref-tab="frame" type="button">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="3.5" y="4.5" width="17" height="15" rx="3"/><line x1="9.5" y1="4.5" x2="9.5" y2="19.5"/>
+                    </svg>
+                  </button>
+                  <button class="prefs-tab" data-pref-tab="audio" type="button">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                      <line x1="5" y1="19" x2="5" y2="13"/><line x1="5" y1="9" x2="5" y2="5"/><circle cx="5" cy="11" r="1.8"/>
+                      <line x1="12" y1="19" x2="12" y2="15"/><line x1="12" y1="11" x2="12" y2="5"/><circle cx="12" cy="13" r="1.8"/>
+                      <line x1="19" y1="19" x2="19" y2="10"/><line x1="19" y1="6" x2="19" y2="5"/><circle cx="19" cy="8" r="1.8"/>
+                    </svg>
+                  </button>
+                  <button class="prefs-tab" data-pref-tab="net" type="button">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="12" cy="12" r="8.5"/>
+                      <path d="M3.8 12h16.4"/>
+                      <path d="M12 3.5a12.5 12.5 0 010 17 12.5 12.5 0 010-17z"/>
+                    </svg>
+                  </button>
+                  <button class="prefs-tab" data-pref-tab="blacklist" type="button">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="12" cy="12" r="8.5"/><line x1="6.2" y1="6.2" x2="17.8" y2="17.8"/>
+                    </svg>
+                  </button>
+                </div>
+              </header>
+
+              <!-- TAB 1: SHADERS & BACKGROUND -->
+              <div id="prefTabBg" class="pref-pane">
+                <div class="pref-group glass-surface">
+                  <div class="pref-row">
+                    <div class="pref-row-text">
+                      <div class="pref-row-title">Динамический фон</div>
+                      <div class="pref-row-desc">Шейдеры или свой арт / GIF / видео с фильтрами</div>
+                    </div>
+                    <div class="bg-head-controls">
+                      <div class="seg-control" id="bgKindSeg">
+                        <button class="seg-btn active" data-val="shaders" type="button">Шейдеры</button>
+                        <button class="seg-btn" data-val="custom" type="button">Свой</button>
+                      </div>
+                      <label class="toggle">
+                        <input id="settingBgEnabled" type="checkbox" checked />
+                        <span class="toggle-track"></span>
+                      </label>
+                    </div>
+                  </div>
+
+                  <div id="shaderPickerWrap" class="shader-picker-block">
+                    <div class="shader-grid">
+                      <button class="shader-tile active" data-bg="grainient" type="button">
+                        <div class="shader-thumb thumb-grainient"><span class="shader-active-dot"></span></div>
+                        <span class="shader-title">Grainient</span>
+                      </button>
+                      <button class="shader-tile" data-bg="dither" type="button">
+                        <div class="shader-thumb thumb-dither"><span class="shader-active-dot"></span></div>
+                        <span class="shader-title">Dither</span>
+                      </button>
+                      <button class="shader-tile" data-bg="aurora" type="button">
+                        <div class="shader-thumb thumb-aurora"><span class="shader-active-dot"></span></div>
+                        <span class="shader-title">Aurora</span>
+                      </button>
+                      <button class="shader-tile" data-bg="heatwave" type="button">
+                        <div class="shader-thumb thumb-heatwave"><span class="shader-active-dot"></span></div>
+                        <span class="shader-title">Heatwave</span>
+                      </button>
+                      <button class="shader-tile" data-bg="microslats" type="button">
+                        <div class="shader-thumb thumb-microslats"><span class="shader-active-dot"></span></div>
+                        <span class="shader-title">Micro Slats</span>
+                      </button>
+                      <button class="shader-tile" data-bg="shapewaves" type="button">
+                        <div class="shader-thumb thumb-shapewaves"><span>ARTIST</span><span class="shader-active-dot"></span></div>
+                        <span class="shader-title">Shape Waves</span>
+                      </button>
+                      <button class="shader-tile" data-bg="iridescence" type="button">
+                        <div class="shader-thumb thumb-iridescence"><span class="shader-active-dot"></span></div>
+                        <span class="shader-title">Iridescence</span>
+                      </button>
+                      <button class="shader-tile" data-bg="ascii" type="button">
+                        <div class="shader-thumb thumb-ascii"><span>.:=+x#%@</span><span class="shader-active-dot"></span></div>
+                        <span class="shader-title">ASCII</span>
+                      </button>
+                      <button class="shader-tile" data-bg="crt" type="button">
+                        <div class="shader-thumb thumb-crt"><span class="shader-active-dot"></span></div>
+                        <span class="shader-title">CRT Warp</span>
+                      </button>
+                      <button class="shader-tile" data-bg="pixel-blast" type="button">
+                        <div class="shader-thumb thumb-pixel-blast"><span class="shader-active-dot"></span></div>
+                        <span class="shader-title">Pixel Blast</span>
+                      </button>
+                      <button class="shader-tile" data-bg="letter-glitch" type="button">
+                        <div class="shader-thumb thumb-letter-glitch"><span>A9#X</span><span class="shader-active-dot"></span></div>
+                        <span class="shader-title">Letter Glitch</span>
+                      </button>
+                      <button class="shader-tile" data-bg="side-rays" type="button">
+                        <div class="shader-thumb thumb-side-rays"><span class="shader-active-dot"></span></div>
+                        <span class="shader-title">Side Rays</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div id="customBgStudioWrap" class="custom-bg-studio hidden">
+                    <div id="customBgDropZone" class="custom-bg-dropzone">
+                      <div id="customBgPreviewBox" class="custom-bg-preview">
+                        <img id="customBgPreviewImg" class="hidden" alt="" />
+                        <video id="customBgPreviewVid" class="hidden" muted loop playsinline></video>
+                        <svg id="customBgPlaceholderIco" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                          <rect x="3" y="4" width="18" height="16" rx="3"/>
+                          <circle cx="9" cy="10" r="1.5"/>
+                          <path d="M4 17l5-5a1.4 1.4 0 0 1 2 0l3 3 2-2a1.4 1.4 0 0 1 2 0l2 2"/>
+                        </svg>
+                      </div>
+                      <div class="custom-bg-drop-info">
+                        <div id="customBgFileLabel" class="custom-bg-file-title">Перетащи арт, GIF или видео</div>
+                        <div class="custom-bg-file-sub">PNG, APNG, JPG, WebP, GIF, MP4, WebM, MOV</div>
+                      </div>
+                      <div class="custom-bg-drop-actions">
+                        <button id="customBgPickBtn" class="pill-btn pill-ico" type="button" aria-label="Выбрать файл">
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M3.5 7.5a2 2 0 0 1 2-2h4.2l2 2.2h6.8a2 2 0 0 1 2 2v7.8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2V7.5z"/>
+                          </svg>
+                          <span class="ico-tip">Выбрать файл</span>
+                        </button>
+                        <button id="customBgClearBtn" class="icon-btn hidden" type="button">
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M4 7h16"/><path d="M9 7V5a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 5v2"/>
+                            <path d="M6.5 7l.8 11.5a2 2 0 0 0 2 1.8h5.4a2 2 0 0 0 2-1.8L17.5 7"/>
+                          </svg>
+                        </button>
+                      </div>
+                      <input id="customBgFileInput" class="visually-hidden-input" type="file" accept=".png,.apng,.jpg,.jpeg,.webp,.gif,.mp4,.m4v,.webm,.mov,.ogv,image/png,image/apng,image/jpeg,image/webp,image/gif,video/mp4,video/x-m4v,video/webm,video/quicktime,video/ogg" />
+                    </div>
+
+                    <div class="custom-bg-filters" id="customBgFilterSeg">
+                      <button class="cbg-filter-pill active" data-filter="clean" type="button">Чистый</button>
+                      <button class="cbg-filter-pill" data-filter="dither-veil" type="button">Dither Veil</button>
+                      <button class="cbg-filter-pill" data-filter="halftone-reveal" type="button">Halftone Reveal</button>
+                      <button class="cbg-filter-pill" data-filter="liquid" type="button">Liquid</button>
+                    </div>
+
+                    <div class="custom-bg-sliders">
+                      <div class="cbg-slider-row">
+                        <span class="cbg-slider-lbl">Сила эффекта</span>
+                        <div class="pref-slider">
+                          <div class="fluid-slider" data-for="settingCustomStrength">
+                            <div class="fluid-track"><div class="fluid-fill"></div><div class="fluid-thumb"></div></div>
+                            <input id="settingCustomStrength" class="fluid-input" type="range" min="0" max="1" step="any" value="0.55" />
+                          </div>
+                          <span id="settingCustomStrengthVal" class="seek-time">55%</span>
+                        </div>
+                      </div>
+                      <div class="cbg-slider-row">
+                        <span class="cbg-slider-lbl">Размытие (Blur)</span>
+                        <div class="pref-slider">
+                          <div class="fluid-slider" data-for="settingCustomBlur">
+                            <div class="fluid-track"><div class="fluid-fill"></div><div class="fluid-thumb"></div></div>
+                            <input id="settingCustomBlur" class="fluid-input" type="range" min="0" max="1" step="any" value="0.08" />
+                          </div>
+                          <span id="settingCustomBlurVal" class="seek-time">8%</span>
+                        </div>
+                      </div>
+                      <div class="cbg-slider-row">
+                        <span class="cbg-slider-lbl">Затемнение (Dim)</span>
+                        <div class="pref-slider">
+                          <div class="fluid-slider" data-for="settingCustomDim">
+                            <div class="fluid-track"><div class="fluid-fill"></div><div class="fluid-thumb"></div></div>
+                            <input id="settingCustomDim" class="fluid-input" type="range" min="0" max="0.9" step="any" value="0.34" />
+                          </div>
+                          <span id="settingCustomDimVal" class="seek-time">34%</span>
+                        </div>
+                      </div>
+                      <div class="cbg-slider-row">
+                        <span class="cbg-slider-lbl">Оттенок (Tint)</span>
+                        <div class="pref-slider">
+                          <div class="fluid-slider" data-for="settingCustomTint">
+                            <div class="fluid-track"><div class="fluid-fill"></div><div class="fluid-thumb"></div></div>
+                            <input id="settingCustomTint" class="fluid-input" type="range" min="0" max="1" step="any" value="0.18" />
+                          </div>
+                          <span id="settingCustomTintVal" class="seek-time">18%</span>
+                        </div>
+                      </div>
+                      <div class="cbg-slider-row">
+                        <span class="cbg-slider-lbl">Зерно (Grain)</span>
+                        <div class="pref-slider">
+                          <div class="fluid-slider" data-for="settingCustomGrain">
+                            <div class="fluid-track"><div class="fluid-fill"></div><div class="fluid-thumb"></div></div>
+                            <input id="settingCustomGrain" class="fluid-input" type="range" min="0" max="1" step="any" value="0.14" />
+                          </div>
+                          <span id="settingCustomGrainVal" class="seek-time">14%</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="pref-row cbg-toggle-row">
+                      <div class="pref-row-text">
+                        <div class="pref-row-title">Параллакс и дрейф</div>
+                        <div class="pref-row-desc">Живой сдвиг камеры и 3D-глубина за курсором</div>
+                      </div>
+                      <label class="toggle">
+                        <input id="settingCustomParallax" type="checkbox" checked />
+                        <span class="toggle-track"></span>
+                      </label>
+                    </div>
+                  </div>
+
+                  <div id="shapeTextRow" class="pref-row hidden">
+                    <div class="pref-row-text">
+                      <div class="pref-row-title">Имя артиста в Shape Waves</div>
+                      <div class="pref-row-desc">Показывать имя исполнителя на волнах</div>
+                    </div>
+                    <div class="seg-control" id="shapeTextSeg">
+                      <button class="seg-btn seg-ico active" data-val="true" type="button">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M5 6h14M12 6v13"/>
+                        </svg>
+                      </button>
+                      <button class="seg-btn seg-ico" data-val="false" type="button">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M5 6h14M12 6v13"/><line x1="4" y1="20" x2="20" y2="4"/>
+                        </svg>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Custom Color Palette Studio -->
+                <div id="bgPaletteGroup" class="pref-group glass-surface">
+                  <div class="pref-row">
+                    <div class="pref-row-text">
+                      <div class="pref-row-title">Цветовая палитра</div>
+                      <div class="pref-row-desc">Адаптация под обложку трека или своя гамма</div>
+                    </div>
+                    <div class="seg-control" id="bgPaletteSourceSeg">
+                      <button class="seg-btn active" data-val="cover" type="button">Под обложку</button>
+                      <button class="seg-btn" data-val="custom" type="button">Своя</button>
+                    </div>
+                  </div>
+                  <div id="customPaletteEditor" class="palette-editor hidden">
+                    <div id="bgPalettePresetsRow" class="palette-presets-row"></div>
+                    <div class="palette-swatches-bar">
+                      <div id="bgPaletteSwatches" class="palette-swatches"></div>
+                      <button id="bgPaletteAddColorBtn" class="palette-add-btn" type="button">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                          <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+                        </svg>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <div id="bgBehaviorGroup" class="pref-group glass-surface">
+                  <div class="pref-row">
+                    <div class="pref-row-text">
+                      <div class="pref-row-title">Только при воспроизведении</div>
+                      <div class="pref-row-desc">На паузе окно остаётся чистым тёмным</div>
+                    </div>
+                    <label class="toggle">
+                      <input id="settingOnlyPlaying" type="checkbox" checked />
+                      <span class="toggle-track"></span>
+                    </label>
+                  </div>
+
+                  <div class="pref-row">
+                    <div class="pref-row-text">
+                      <div class="pref-row-title">Мягкий пульс под бит</div>
+                      <div class="pref-row-desc">Деликатное дыхание фона (1–3%) в такт низким частотам</div>
+                    </div>
+                    <label class="toggle">
+                      <input id="settingCustomBeat" type="checkbox" />
+                      <span class="toggle-track"></span>
+                    </label>
+                  </div>
+
+                  <div class="pref-row">
+                    <div class="pref-row-text">
+                      <div class="pref-row-title">Яркость фона</div>
+                      <div class="pref-row-desc">Насыщенность фона под интерфейсом</div>
+                    </div>
+                    <div class="pref-slider">
+                      <div class="fluid-slider" data-for="settingIntensity">
+                        <div class="fluid-track"><div class="fluid-fill"></div><div class="fluid-thumb"></div></div>
+                        <input id="settingIntensity" class="fluid-input" type="range" min="0.2" max="0.95" step="any" value="0.52" />
+                      </div>
+                      <span id="settingIntensityVal" class="seek-time">52%</span>
+                    </div>
+                  </div>
+
+                  <div class="pref-row">
+                    <div class="pref-row-text">
+                      <div class="pref-row-title">Скорость анимации</div>
+                      <div class="pref-row-desc">Темп движения волн и переливов</div>
+                    </div>
+                    <div class="seg-control" id="bgSpeedSeg">
+                      <button class="seg-btn seg-ico" data-val="0.55" type="button">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                          <polyline points="9 6 15 12 9 18"/>
+                        </svg>
+                      </button>
+                      <button class="seg-btn seg-ico active" data-val="1" type="button">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                          <polyline points="6 6 12 12 6 18"/><polyline points="13 6 19 12 13 18"/>
+                        </svg>
+                      </button>
+                      <button class="seg-btn seg-ico" data-val="1.7" type="button">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                          <polyline points="4 6 9 12 4 18"/><polyline points="10 6 15 12 10 18"/><polyline points="16 6 21 12 16 18"/>
+                        </svg>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Ambient Atmosphere Card (Snow & Rain clipped inside content stage) -->
+                <div id="atmosphereGroup" class="pref-group glass-surface">
+                  <div class="pref-row">
+                    <div class="pref-row-text">
+                      <div class="pref-row-title">Атмосфера</div>
+                      <div class="pref-row-desc">Лёгкий снег или дождь внутри рабочей области с реакцией на нижнюю панель</div>
+                    </div>
+                    <div class="seg-control atmo-seg" id="atmoModeSeg">
+                      <button class="seg-btn seg-ico active" data-val="off" type="button" aria-label="Выключить атмосферу">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><line x1="6.4" y1="6.4" x2="17.6" y2="17.6"/></svg>
+                        <span class="ico-tip">Выкл</span>
+                      </button>
+                      <button class="seg-btn seg-ico" data-val="snow" type="button" aria-label="Снег">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                          <line x1="12" y1="3" x2="12" y2="21"/><line x1="4.2" y1="7.5" x2="19.8" y2="16.5"/><line x1="19.8" y1="7.5" x2="4.2" y2="16.5"/>
+                          <polyline points="9.5 5.2 12 7.2 14.5 5.2"/><polyline points="9.5 18.8 12 16.8 14.5 18.8"/>
+                        </svg>
+                        <span class="ico-tip">Снег</span>
+                      </button>
+                      <button class="seg-btn seg-ico" data-val="rain" type="button" aria-label="Дождь">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M18 13.5A4.5 4.5 0 0016.6 5a5.5 5.5 0 00-10.5 1.5A3.8 3.8 0 006 14"/>
+                          <line x1="8.5" y1="16.5" x2="7.2" y2="20.5"/><line x1="12.5" y1="16.5" x2="11.2" y2="20.5"/><line x1="16.5" y1="16.5" x2="15.2" y2="20.5"/>
+                        </svg>
+                        <span class="ico-tip">Дождь</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div id="atmoControlsWrap" class="atmo-controls-wrap hidden">
+                    <div class="pref-row">
+                      <div class="pref-row-text">
+                        <div class="pref-row-title">Плотность</div>
+                        <div class="pref-row-desc">Количество снежинок или капель в слоях глубины</div>
+                      </div>
+                      <div class="pref-slider">
+                        <div class="fluid-slider" data-for="settingAtmoDensity">
+                          <div class="fluid-track"><div class="fluid-fill"></div><div class="fluid-thumb"></div></div>
+                          <input id="settingAtmoDensity" class="fluid-input" type="range" min="0.2" max="1" step="any" value="0.58" />
+                        </div>
+                        <span id="settingAtmoDensityVal" class="seek-time">58%</span>
+                      </div>
+                    </div>
+
+                    <div class="pref-row">
+                      <div class="pref-row-text">
+                        <div class="pref-row-title">Ветер и наклон</div>
+                        <div class="pref-row-desc">Направление и угол падения частиц</div>
+                      </div>
+                      <div class="pref-slider">
+                        <div class="fluid-slider" data-for="settingAtmoWind">
+                          <div class="fluid-track"><div class="fluid-fill"></div><div class="fluid-thumb"></div></div>
+                          <input id="settingAtmoWind" class="fluid-input" type="range" min="-1" max="1" step="any" value="0.18" />
+                        </div>
+                        <span id="settingAtmoWindVal" class="seek-time">+18%</span>
+                      </div>
+                    </div>
+
+                    <div class="pref-row">
+                      <div class="pref-row-text">
+                        <div class="pref-row-title">Взаимодействие с нижней панелью</div>
+                        <div class="pref-row-desc">Мягкий сугроб или микро-брызги прямо на кромке плеера</div>
+                      </div>
+                      <label class="toggle">
+                        <input id="settingAtmoInteract" type="checkbox" checked />
+                        <span class="toggle-track"></span>
+                      </label>
+                    </div>
+
+                    <div class="pref-row">
+                      <div class="pref-row-text">
+                        <div class="pref-row-title">Только при воспроизведении</div>
+                        <div class="pref-row-desc">Останавливать осадки, когда музыка на паузе</div>
+                      </div>
+                      <label class="toggle">
+                        <input id="settingAtmoOnlyPlaying" type="checkbox" />
+                        <span class="toggle-track"></span>
+                      </label>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Saved Background Presets & .webbg Share -->
+                <div id="bgPresetsGroup" class="pref-group glass-surface">
+                  <div class="pref-row">
+                    <div class="pref-row-text">
+                      <div class="pref-row-title">Пресеты и обмен (.webbg)</div>
+                      <div class="pref-row-desc">Сохраняй конфигурации фона и делись кодом или файлом</div>
+                    </div>
+                    <div class="bg-preset-actions">
+                      <button id="bgPresetSaveBtn" class="pref-act-btn primary" type="button" aria-label="Сохранить пресет">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M19 21l-7-4.5L5 21V5.5A2.5 2.5 0 017.5 3h9A2.5 2.5 0 0119 5.5V21z"/>
+                          <line x1="12" y1="7.5" x2="12" y2="13.5"/><line x1="9" y1="10.5" x2="15" y2="10.5"/>
+                        </svg>
+                        <span class="ico-tip">Сохранить</span>
+                      </button>
+                      <button id="bgPresetCopyCodeBtn" class="pref-act-btn" type="button" aria-label="Скопировать код">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M10 13a5 5 0 007.54.54l2.92-2.92a5 5 0 00-7.07-7.07L11.7 5.2"/>
+                          <path d="M14 11a5 5 0 00-7.54-.54l-2.92 2.92a5 5 0 007.07 7.07l1.68-1.66"/>
+                        </svg>
+                        <span class="ico-tip">Код</span>
+                      </button>
+                      <button id="bgPresetExportBtn" class="pref-act-btn" type="button" aria-label="Экспорт .webbg">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M12 15.5V4"/><polyline points="7.5 8.5 12 4 16.5 8.5"/><path d="M4.5 19.5h15"/>
+                        </svg>
+                        <span class="ico-tip">Экспорт</span>
+                      </button>
+                      <button id="bgPresetImportBtn" class="pref-act-btn" type="button" aria-label="Импорт .webbg">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M12 4v11.5"/><polyline points="7.5 11 12 15.5 16.5 11"/><path d="M4.5 19.5h15"/>
+                        </svg>
+                        <span class="ico-tip">Импорт</span>
+                      </button>
+                      <input id="bgPresetImportInput" class="visually-hidden-input" type="file" accept=".webbg,.json,application/json" />
+                    </div>
+                  </div>
+                  <div id="bgPresetCodeRow" class="bg-code-import-row hidden">
+                    <input id="bgPresetCodeInput" class="pl-modal-input" type="text" placeholder="Вставь код WEBBG1:... или нажми «Файл»" autocomplete="off" />
+                    <button id="bgPresetApplyCodeBtn" class="pill-btn primary" type="button">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                      <span>Применить</span>
+                    </button>
+                    <button id="bgPresetPickFileBtn" class="pill-btn" type="button">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><polyline points="14 3 14 8 19 8"/></svg>
+                      <span>.webbg</span>
+                    </button>
+                  </div>
+                  <div id="bgPresetsGallery" class="bg-presets-gallery"></div>
+                </div>
+              </div>
+
+              <!-- TAB 2: WINDOW, FRAME & STUDIO LAYOUT -->
+              <div id="prefTabFrame" class="pref-pane hidden">
+                <div class="pref-group glass-surface">
+                  <div class="pref-row">
+                    <div class="pref-row-text">
+                      <div class="pref-row-title">Тема оформления</div>
+                      <div class="pref-row-desc">Тёмная база, тёплая молочная или чистая светлая</div>
+                    </div>
+                    <div class="theme-swatch-bar" id="themeSeg">
+                      <button class="theme-swatch-btn active" data-val="dark" type="button" aria-label="Тёмная тема">
+                        <span class="theme-swatch theme-swatch-dark"></span>
+                        <span class="ico-tip">Тёмная</span>
+                      </button>
+                      <button class="theme-swatch-btn" data-val="milk" type="button" aria-label="Молочная тема">
+                        <span class="theme-swatch theme-swatch-milk"></span>
+                        <span class="ico-tip">Молочная</span>
+                      </button>
+                      <button class="theme-swatch-btn" data-val="light" type="button" aria-label="Светлая тема">
+                        <span class="theme-swatch theme-swatch-light"></span>
+                        <span class="ico-tip">Светлая</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="pref-group glass-surface">
+                  <div class="pref-row" style="padding-bottom: 10px;">
+                    <div class="pref-row-text">
+                      <div class="pref-row-title">Расположение рамки</div>
+                      <div class="pref-row-desc">Выбери форму рамки окна или режим без неё</div>
+                    </div>
+                  </div>
+                  <div class="frame-picker-grid" id="framePicker">
+                    <button class="frame-opt active" data-frame="top-left" type="button">
+                      <div class="frame-mini fm-top-left"><span></span></div>
+                    </button>
+                    <button class="frame-opt" data-frame="left" type="button">
+                      <div class="frame-mini fm-left"><span></span></div>
+                    </button>
+                    <button class="frame-opt" data-frame="none" type="button">
+                      <div class="frame-mini fm-none"><span></span></div>
+                    </button>
+                    <button class="frame-opt" data-frame="all" type="button">
+                      <div class="frame-mini fm-all"><span></span></div>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="pref-group glass-surface">
+                  <div class="pref-row">
+                    <div class="pref-row-text">
+                      <div class="pref-row-title">Нижняя панель плеера</div>
+                      <div class="pref-row-desc">Парящая капсула или полоса, слитая с рамкой</div>
+                    </div>
+                    <div class="seg-control" id="dockStyleSeg">
+                      <button class="seg-btn seg-ico active" data-val="floating" type="button">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                          <rect x="4" y="12" width="16" height="6" rx="3"/>
+                        </svg>
+                      </button>
+                      <button class="seg-btn seg-ico" data-val="full" type="button">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                          <rect x="2" y="13" width="20" height="6.5" rx="1.5"/>
+                        </svg>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="pref-row">
+                    <div class="pref-row-text">
+                      <div class="pref-row-title">Диск во вкладке WEB</div>
+                      <div class="pref-row-desc">Вид и расположение вращающейся обложки</div>
+                    </div>
+                    <div class="deck-pref-controls">
+                      <div class="seg-control" id="deckStyleSeg">
+                        <button class="seg-btn active" data-val="vinyl" type="button">Пластинка</button>
+                        <button class="seg-btn" data-val="cover" type="button">Обложка</button>
+                      </div>
+                      <div class="seg-control" id="deckSideSeg">
+                        <button class="seg-btn seg-ico active" data-val="left" type="button">
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="7.5" cy="12" r="4.5"/><line x1="14.5" y1="8.5" x2="21" y2="8.5"/><line x1="14.5" y1="12" x2="20" y2="12"/><line x1="14.5" y1="15.5" x2="18.5" y2="15.5"/>
+                          </svg>
+                        </button>
+                        <button class="seg-btn seg-ico" data-val="right" type="button">
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="16.5" cy="12" r="4.5"/><line x1="3" y1="8.5" x2="9.5" y2="8.5"/><line x1="3" y1="12" x2="8.5" y2="12"/><line x1="3" y1="15.5" x2="7" y2="15.5"/>
+                          </svg>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="pref-row">
+                    <div class="pref-row-text">
+                      <div class="pref-row-title">Цвет текста песни</div>
+                      <div class="pref-row-desc">Чистый белый или живой оттенок обложки</div>
+                    </div>
+                    <div class="seg-control" id="lyricsColorSeg">
+                      <button class="seg-btn seg-ico active" data-val="white" type="button">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                          <circle cx="12" cy="12" r="6.5"/>
+                        </svg>
+                      </button>
+                      <button class="seg-btn seg-ico" data-val="cover" type="button">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                          <defs>
+                            <linearGradient id="covGrad" x1="0" y1="0" x2="1" y2="1">
+                              <stop offset="0%" stop-color="#ffd43b"/>
+                              <stop offset="50%" stop-color="#ff5d73"/>
+                              <stop offset="100%" stop-color="#60a5fa"/>
+                            </linearGradient>
+                          </defs>
+                          <circle cx="12" cy="12" r="7" fill="url(#covGrad)"/>
+                        </svg>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="pref-row">
+                    <div class="pref-row-text">
+                      <div class="pref-row-title">Скругление углов</div>
+                      <div class="pref-row-desc">Геометрия карточек и панелей</div>
+                    </div>
+                    <div class="seg-control" id="radiusSeg">
+                      <button class="seg-btn seg-ico" data-val="sharp" type="button">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M6 18V6h12"/>
+                        </svg>
+                      </button>
+                      <button class="seg-btn seg-ico active" data-val="medium" type="button">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M6 18v-6.5A5.5 5.5 0 0111.5 6H18"/>
+                        </svg>
+                      </button>
+                      <button class="seg-btn seg-ico" data-val="soft" type="button">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M6 18A12 12 0 0118 6"/>
+                        </svg>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="pref-row">
+                    <div class="pref-row-text">
+                      <div class="pref-row-title">Глубина блюра стекла</div>
+                      <div class="pref-row-desc">Размытие под поиском, чипами, карточками и плеером</div>
+                    </div>
+                    <div class="pref-slider">
+                      <div class="fluid-slider" data-for="settingBlur">
+                        <div class="fluid-track"><div class="fluid-fill"></div><div class="fluid-thumb"></div></div>
+                        <input id="settingBlur" class="fluid-input" type="range" min="10" max="44" step="any" value="24" />
+                      </div>
+                      <span id="settingBlurVal" class="seek-time">24px</span>
+                    </div>
+                  </div>
+
+                  <div class="pref-row">
+                    <div class="pref-row-text">
+                      <div class="pref-row-title">Переход между треками</div>
+                      <div class="pref-row-desc">Бесшовный стык (0с) или плавный кроссфейд</div>
+                    </div>
+                    <div class="seg-control" id="crossfadeSeg">
+                      <button class="seg-btn active" data-val="0" type="button">0с</button>
+                      <button class="seg-btn" data-val="2" type="button">2с</button>
+                      <button class="seg-btn" data-val="4" type="button">4с</button>
+                    </div>
+                  </div>
+
+                  <div class="pref-row">
+                    <div class="pref-row-text">
+                      <div class="pref-row-title">Сворачивать в трей при закрытии</div>
+                      <div class="pref-row-desc">Музыка и медиа-клавиши продолжают работать в фоне</div>
+                    </div>
+                    <label class="toggle">
+                      <input id="settingCloseToTray" type="checkbox" checked />
+                      <span class="toggle-track"></span>
+                    </label>
+                  </div>
+
+                  <div class="pref-row">
+                    <div class="pref-row-text">
+                      <div class="pref-row-title">Discord Rich Presence</div>
+                      <div class="pref-row-desc" id="discordRpcDesc">Показывать текущий трек, обложку и таймер в Discord</div>
+                    </div>
+                    <label class="toggle">
+                      <input id="settingDiscordRpc" type="checkbox" checked />
+                      <span class="toggle-track"></span>
+                    </label>
+                  </div>
+
+                  <div id="discordClientIdRow" class="pref-row">
+                    <div class="pref-row-text">
+                      <div class="pref-row-title">Discord Client ID</div>
+                      <div class="pref-row-desc">Опционально — свой Application ID из Discord Developer Portal</div>
+                    </div>
+                    <input id="settingDiscordClientId" class="net-input" type="text" placeholder="По умолчанию" autocomplete="off" />
+                  </div>
+
+                  <div class="pref-row">
+                    <div class="pref-row-text">
+                      <div class="pref-row-title">Last.fm API Key</div>
+                      <div class="pref-row-desc">Опционально — добавляет теги и граф Last.fm в Silk (без ключа всё работает)</div>
+                    </div>
+                    <input id="settingLastfmApiKey" class="net-input" type="password" placeholder="Не задан" autocomplete="off" />
+                  </div>
+
+                  <div class="pref-row">
+                    <div class="pref-row-text">
+                      <div class="pref-row-title">Восстанавливать последнюю сессию</div>
+                      <div class="pref-row-desc">Возвращать последний трек и очередь при открытии WEB</div>
+                    </div>
+                    <label class="toggle">
+                      <input id="settingRestoreSession" type="checkbox" checked />
+                      <span class="toggle-track"></span>
+                    </label>
+                  </div>
+
+                  <div class="pref-row">
+                    <div class="pref-row-text">
+                      <div class="pref-row-title">Авто-продолжение через Silk</div>
+                      <div class="pref-row-desc">В конце любого плейлиста автоматически доплетать похожие треки</div>
+                    </div>
+                    <label class="toggle">
+                      <input id="settingAutoSilk" type="checkbox" checked />
+                      <span class="toggle-track"></span>
+                    </label>
+                  </div>
+
+                  <div class="pref-row">
+                    <div class="pref-row-text">
+                      <div class="pref-row-title">Кэш и хранилище</div>
+                      <div class="pref-row-desc" id="cacheStatsDesc">Подсчёт размера временного кэша...</div>
+                    </div>
+                    <button id="clearTempCacheBtn" class="pref-act-btn" type="button" aria-label="Очистить временный кэш">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="4 7 20 7"/>
+                        <path d="M9.5 7V4.8c0-.5.4-.8.9-.8h3.2c.5 0 .9.3.9.8V7"/>
+                        <path d="M6.5 7l1 12.2c.1.7.7 1.3 1.4 1.3h6.2c.7 0 1.3-.6 1.4-1.3L17.5 7"/>
+                      </svg>
+                      <span class="ico-tip">Очистить кэш</span>
+                    </button>
+                  </div>
+
+                  <div class="pref-row">
+                    <div class="pref-row-text">
+                      <div class="pref-row-title">Компоненты (yt-dlp)</div>
+                      <div class="pref-row-desc" id="ytdlpStatusDesc">Проверка версии yt-dlp...</div>
+                    </div>
+                    <button id="updateYtDlpBtn" class="pref-act-btn" type="button" aria-label="Обновить yt-dlp">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M19.5 13.5A7.5 7.5 0 1117.3 6.7"/>
+                        <path d="M19.5 8.5v-5h-5"/>
+                      </svg>
+                      <span class="ico-tip">Обновить yt-dlp</span>
+                    </button>
+                  </div>
+
+                  <div class="pref-row">
+                    <div class="pref-row-text">
+                      <div class="pref-row-title">Профиль и резервная копия</div>
+                      <div class="pref-row-desc">Экспорт или перенос лайков, плейлистов, ЧС и настроек в JSON</div>
+                    </div>
+                    <div class="bl-controls">
+                      <button id="exportProfileBtn" class="pref-act-btn" type="button" aria-label="Экспорт профиля">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M12 15.5V4"/><polyline points="7.5 8.5 12 4 16.5 8.5"/><path d="M4.5 19.5h15"/>
+                        </svg>
+                        <span class="ico-tip">Экспорт</span>
+                      </button>
+                      <button id="importProfileBtn" class="pref-act-btn" type="button" aria-label="Импорт профиля">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M12 4v11.5"/><polyline points="7.5 11 12 15.5 16.5 11"/><path d="M4.5 19.5h15"/>
+                        </svg>
+                        <span class="ico-tip">Импорт</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="pref-row">
+                    <div class="pref-row-text">
+                      <div class="pref-row-title">Сбросить настройки</div>
+                      <div class="pref-row-desc">Вернуть оформление WEB к исходным параметрам</div>
+                    </div>
+                    <button id="resetSettingsBtn" class="pref-icon-btn" type="button">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4.5 10.5A7.5 7.5 0 116.7 17.3"/>
+                        <path d="M4.5 5.5v5h5"/>
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- TAB: AUDIO (8-Band Equalizer + Loudness Leveler + Sleep Timer) -->
+              <div id="prefTabAudio" class="pref-pane hidden">
+                <div class="pref-group glass-surface">
+                  <div class="pref-row">
+                    <div class="pref-row-text">
+                      <div class="pref-row-title">Эквалайзер (8 полос)</div>
+                      <div class="pref-row-desc">Точная настройка частот в реальном времени</div>
+                    </div>
+                    <label class="toggle">
+                      <input id="settingEqEnabled" type="checkbox" />
+                      <span class="toggle-track"></span>
+                    </label>
+                  </div>
+
+                  <div id="eqPanelWrap" class="eq-panel is-disabled">
+                    <div class="eq-presets" id="eqPresetsSeg">
+                      <button class="eq-preset-btn active" data-preset="flat" type="button">Ровный</button>
+                      <button class="eq-preset-btn" data-preset="bass" type="button">Бас</button>
+                      <button class="eq-preset-btn" data-preset="vocal" type="button">Вокал</button>
+                      <button class="eq-preset-btn" data-preset="rock" type="button">Рок</button>
+                      <button class="eq-preset-btn" data-preset="electronic" type="button">Электро</button>
+                      <button class="eq-preset-btn" data-preset="night" type="button">Ночь</button>
+                    </div>
+                    <div id="eqBandsGrid" class="eq-bands-grid"></div>
+                  </div>
+
+                  <div class="pref-row">
+                    <div class="pref-row-text">
+                      <div class="pref-row-title">Выравнивание громкости</div>
+                      <div class="pref-row-desc">Мягкий компрессор сглаживает тихие и громкие треки</div>
+                    </div>
+                    <label class="toggle">
+                      <input id="settingNormalizeAudio" type="checkbox" />
+                      <span class="toggle-track"></span>
+                    </label>
+                  </div>
+
+                  <div class="pref-row">
+                    <div class="pref-row-text">
+                      <div class="pref-row-title">Скорость (Slowed / Sped-up)</div>
+                      <div class="pref-row-desc">Живое изменение темпа и тональности 0.75x–1.25x</div>
+                    </div>
+                    <div class="audio-ctrl-row">
+                      <div class="pref-slider" style="width: 150px;">
+                        <div class="fluid-slider" data-for="settingPlaybackRate">
+                          <div class="fluid-track"><div class="fluid-fill"></div><div class="fluid-thumb"></div></div>
+                          <input id="settingPlaybackRate" class="fluid-input" type="range" min="0.75" max="1.25" step="0.01" value="1" />
+                        </div>
+                        <span id="settingPlaybackRateVal" class="seek-time">1.00x</span>
+                      </div>
+                      <button id="resetRateBtn" class="pill-btn pill-ico" type="button" aria-label="Сбросить скорость">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M4.5 10.5A7.5 7.5 0 1 1 6.7 17.3"/><path d="M4.5 5.5v5h5"/>
+                        </svg>
+                        <span class="ico-tip">Сбросить 1.0x</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="pref-row">
+                    <div class="pref-row-text">
+                      <div class="pref-row-title">Мягкий реверб</div>
+                      <div class="pref-row-desc">Атмосферное пространство студии без потери чёткости вокала</div>
+                    </div>
+                    <label class="toggle">
+                      <input id="settingReverbEnabled" type="checkbox" />
+                      <span class="toggle-track"></span>
+                    </label>
+                  </div>
+
+                  <div class="pref-row">
+                    <div class="pref-row-text">
+                      <div class="pref-row-title">Crossfeed для наушников</div>
+                      <div class="pref-row-desc">Естественная бинауральная сцена как у мониторов (без 8D)</div>
+                    </div>
+                    <label class="toggle">
+                      <input id="settingCrossfeedEnabled" type="checkbox" />
+                      <span class="toggle-track"></span>
+                    </label>
+                  </div>
+
+                  <div class="pref-row">
+                    <div class="pref-row-text">
+                      <div class="pref-row-title">Сдвиг громкости трека</div>
+                      <div class="pref-row-desc" id="trackGainDesc">Персональный оффсет −6..+6 dB для текущего трека</div>
+                    </div>
+                    <div class="audio-ctrl-row">
+                      <div class="pref-slider" style="width: 150px;">
+                        <div class="fluid-slider" data-for="trackGainSlider">
+                          <div class="fluid-track"><div class="fluid-fill"></div><div class="fluid-thumb"></div></div>
+                          <input id="trackGainSlider" class="fluid-input" type="range" min="-6" max="6" step="0.5" value="0" />
+                        </div>
+                        <span id="trackGainVal" class="seek-time">0 dB</span>
+                      </div>
+                      <button id="resetTrackGainBtn" class="pill-btn pill-ico" type="button" aria-label="Сбросить громкость">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M4.5 10.5A7.5 7.5 0 1 1 6.7 17.3"/><path d="M4.5 5.5v5h5"/>
+                        </svg>
+                        <span class="ico-tip">Сбросить 0 dB</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="pref-row ab-trim-block">
+                    <div class="ab-trim-head">
+                      <div class="pref-row-text">
+                        <div class="pref-row-title">Обрезка и A–B петля</div>
+                        <div class="pref-row-desc" id="abTrimDesc">Перетащи границы на шкале или подрежь по текущей позиции</div>
+                      </div>
+                      <div class="ab-trim-head-right">
+                        <div class="seg-control" id="abTrimModeSeg">
+                          <button class="seg-btn active" data-val="trim" type="button">Обрезка</button>
+                          <button class="seg-btn" data-val="ab" type="button">A–B петля</button>
+                        </div>
+                        <button id="abTrimResetBtn" class="pref-act-btn hidden" type="button" aria-label="Сбросить границы">
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M4.5 10.5A7.5 7.5 0 116.7 17.3"/>
+                            <path d="M4.5 5.5v5h5"/>
+                          </svg>
+                          <span class="ico-tip">Сбросить</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    <div id="abEditorWrap" class="ab-editor is-disabled">
+                      <div id="abTimeline" class="ab-timeline">
+                        <div class="ab-tl-waves" aria-hidden="true"></div>
+                        <div id="abTlCutLeft" class="ab-tl-cut ab-tl-cut-l"></div>
+                        <div id="abTlCutRight" class="ab-tl-cut ab-tl-cut-r"></div>
+                        <div id="abTlRange" class="ab-tl-range"></div>
+                        <div id="abTlPlayhead" class="ab-tl-playhead"></div>
+                        <button id="abTlHandleStart" class="ab-tl-handle ab-tl-handle-l" type="button" aria-label="Начало отрезка">
+                          <span class="ab-tl-grip"></span>
+                        </button>
+                        <button id="abTlHandleEnd" class="ab-tl-handle ab-tl-handle-r" type="button" aria-label="Конец отрезка">
+                          <span class="ab-tl-grip"></span>
+                        </button>
+                      </div>
+                      <div class="ab-tl-foot">
+                        <div class="ab-tl-foot-side">
+                          <button id="abSnapStartBtn" class="ab-snap-btn" type="button" aria-label="Начало от текущей позиции">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                              <path d="M9 5H6v14h3"/><line x1="15" y1="5" x2="15" y2="19"/>
+                            </svg>
+                            <span class="ico-tip">От текущей</span>
+                          </button>
+                          <span id="abStartTime" class="ab-tl-time">0:00</span>
+                        </div>
+                        <span id="abRangeDur" class="ab-tl-dur">—</span>
+                        <div class="ab-tl-foot-side">
+                          <span id="abEndTime" class="ab-tl-time">0:00</span>
+                          <button id="abSnapEndBtn" class="ab-snap-btn" type="button" aria-label="Конец по текущей позиции">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                              <line x1="9" y1="5" x2="9" y2="19"/><path d="M15 5h3v14h-3"/>
+                            </svg>
+                            <span class="ico-tip">До текущей</span>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="pref-row">
+                    <div class="pref-row-text">
+                      <div class="pref-row-title">Игровой режим (Auto-Duck)</div>
+                      <div class="pref-row-desc">Плавно приглушать музыку, когда говорит Discord / голос (WASAPI)</div>
+                    </div>
+                    <label class="toggle">
+                      <input id="settingAutoDuckEnabled" type="checkbox" />
+                      <span class="toggle-track"></span>
+                    </label>
+                  </div>
+
+                  <div id="autoDuckControls" class="hidden">
+                    <div class="pref-row">
+                      <div class="pref-row-text">
+                        <div class="pref-row-title">Также реагировать на браузер / видео</div>
+                        <div class="pref-row-desc">Приглушать при звуке в Chrome, Edge, Firefox, VLC, mpv</div>
+                      </div>
+                      <label class="toggle">
+                        <input id="settingAutoDuckBrowsers" type="checkbox" />
+                        <span class="toggle-track"></span>
+                      </label>
+                    </div>
+
+                    <div class="pref-row">
+                      <div class="pref-row-text">
+                        <div class="pref-row-title">Глубина приглушения</div>
+                        <div class="pref-row-desc">Насколько сильно снижать громкость музыки</div>
+                      </div>
+                      <div class="pref-slider" style="width: 170px;">
+                        <div class="fluid-slider" data-for="settingAutoDuckDepth">
+                          <div class="fluid-track"><div class="fluid-fill"></div><div class="fluid-thumb"></div></div>
+                          <input id="settingAutoDuckDepth" class="fluid-input" type="range" min="0.2" max="0.8" step="0.05" value="0.55" />
+                        </div>
+                        <span id="settingAutoDuckDepthVal" class="seek-time">55%</span>
+                      </div>
+                    </div>
+
+                    <div class="pref-row">
+                      <div class="pref-row-text">
+                        <div class="pref-row-title">Порог срабатывания</div>
+                        <div class="pref-row-desc">Минимальная громкость голоса для приглушения</div>
+                      </div>
+                      <div class="pref-slider" style="width: 170px;">
+                        <div class="fluid-slider" data-for="settingAutoDuckThreshold">
+                          <div class="fluid-track"><div class="fluid-fill"></div><div class="fluid-thumb"></div></div>
+                          <input id="settingAutoDuckThreshold" class="fluid-input" type="range" min="0.01" max="0.15" step="0.005" value="0.035" />
+                        </div>
+                        <span id="settingAutoDuckThresholdVal" class="seek-time">3.5%</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="pref-row">
+                    <div class="pref-row-text">
+                      <div class="pref-row-title">Таймер сна</div>
+                      <div class="pref-row-desc" id="sleepTimerDesc">Автоматическая пауза через выбранное время</div>
+                    </div>
+                    <div class="seg-control" id="sleepTimerSeg">
+                      <button class="seg-btn active" data-min="0" type="button">Выкл</button>
+                      <button class="seg-btn" data-min="15" type="button">15м</button>
+                      <button class="seg-btn" data-min="30" type="button">30м</button>
+                      <button class="seg-btn" data-min="60" type="button">60м</button>
+                      <button class="seg-btn" data-min="-1" type="button">Трек</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- TAB 3: BUILT-IN LOCAL PROXY & NETWORK -->
+              <div id="prefTabNet" class="pref-pane hidden">
+                <div class="pref-group glass-surface">
+                  <div class="pref-row">
+                    <div class="pref-row-text">
+                      <div class="pref-row-title">Локальный прокси WEB</div>
+                      <div class="pref-row-desc" id="netStatusDesc">Проверка DoH + TLS-фрагментации...</div>
+                    </div>
+                    <div class="net-pills-right">
+                      <div class="net-dots">
+                        <span class="net-chip"><i id="netDotSc" class="net-dot"></i>SC</span>
+                        <span class="net-chip"><i id="netDotCatalog" class="net-dot"></i>Spotify</span>
+                        <span class="net-chip"><i id="netDotMirrors" class="net-dot"></i>Audio</span>
+                      </div>
+                      <button id="netRefreshBtn" class="pref-icon-btn" type="button">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M19.5 13.5A7.5 7.5 0 1117.3 6.7"/>
+                          <path d="M19.5 8.5v-5h-5"/>
+                        </svg>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="pref-row">
+                    <div class="pref-row-text">
+                      <div class="pref-row-title">Режим соединения</div>
+                      <div class="pref-row-desc">Встроенный локальный DoH + TLS-split прокси для SC, Spotify и аудио без VPN</div>
+                    </div>
+                    <div class="seg-control" id="netModeSeg">
+                      <button class="seg-btn active" data-val="local" type="button">Локальный</button>
+                      <button class="seg-btn" data-val="direct" type="button">Прямой</button>
+                      <button class="seg-btn" data-val="relay" type="button">Relay</button>
+                      <button class="seg-btn" data-val="proxy" type="button">Proxy</button>
+                    </div>
+                  </div>
+
+                  <div id="netRelayRow" class="pref-row hidden">
+                    <div class="pref-row-text">
+                      <div class="pref-row-title">Cloudflare Worker Relay</div>
+                      <div class="pref-row-desc">Опциональный ретранслятор (шаблон в worker/relay.js)</div>
+                    </div>
+                    <input id="netRelayInput" class="net-input" type="url" placeholder="https://web-relay.name.workers.dev" autocomplete="off" />
+                  </div>
+
+                  <div id="netProxyRow" class="pref-row hidden">
+                    <div class="pref-row-text">
+                      <div class="pref-row-title">Внешний прокси</div>
+                      <div class="pref-row-desc">HTTP или SOCKS5 для запросов и yt-dlp</div>
+                    </div>
+                    <input id="netProxyInput" class="net-input" type="text" placeholder="http://127.0.0.1:10808" autocomplete="off" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- TAB 4: BLACKLIST (Blocked Artists & Tracks) -->
+              <div id="prefTabBlacklist" class="pref-pane hidden">
+                <div class="pref-group glass-surface">
+                  <div class="pref-row">
+                    <div class="pref-row-text">
+                      <div class="pref-row-title">Чёрный список</div>
+                      <div class="pref-row-desc" id="blSummaryDesc">Заблокированные артисты и треки не включаются в Silk и рекомендациях</div>
+                    </div>
+                    <div class="bl-controls">
+                      <div class="seg-control" id="blTabSeg">
+                        <button class="seg-btn active" data-bl-tab="artists" type="button">Артисты</button>
+                        <button class="seg-btn" data-bl-tab="tracks" type="button">Треки</button>
+                      </div>
+                      <button id="blClearBtn" class="pref-icon-btn bl-clear-btn hidden" type="button">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M4.5 7h15"/><path d="M9.5 7V5a1.5 1.5 0 011.5-1.5h2A1.5 1.5 0 0114.5 5v2"/>
+                          <path d="M6.8 7l.8 11.4a2 2 0 002 1.85h4.8a2 2 0 002-1.85L17.2 7"/>
+                        </svg>
+                      </button>
+                    </div>
+                  </div>
+                  <div id="blListWrap" class="bl-list-wrap">
+                    <div id="blList" class="bl-list"></div>
+                    <div id="blEmpty" class="bl-empty hidden">Список пуст — нажми иконку блокировки у трека или на странице артиста</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ARTIST VIEW -->
+          <section id="viewArtist" class="view hidden">
+            <div class="artist-banner">
+              <button id="artistBackBtn" class="back-icon-btn glass-surface" type="button">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>
+                </svg>
+              </button>
+              <div class="artist-hero-row">
+                <div class="artist-hero-avatar-wrap">
+                  <img id="artistAvatarBloom" class="art-bloom round" alt="" aria-hidden="true" />
+                  <img id="artistAvatar" class="artist-hero-avatar" alt="" />
+                </div>
+                <div class="artist-hero-info">
+                  <div id="artistBadge" class="artist-badge"></div>
+                  <h1 id="artistName"></h1>
+                  <div id="artistStats" class="artist-stats"></div>
+                  <div class="artist-actions">
+                    <button id="artistPlayAll" class="play-fab-btn" type="button">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="margin-left: 1.5px;">
+                        <path d="M9.8 5.25C8.35 4.41 6.5 5.46 6.5 7.14v9.72c0 1.68 1.85 2.73 3.3 1.89l8.42-4.86c1.45-.84 1.45-2.94 0-3.78L9.8 5.25z"/>
+                      </svg>
+                    </button>
+                    <button id="artistLikeBtn" class="like-btn artist-heart-btn" type="button">
+                      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 20.5s-7.5-4.7-7.5-10.2A4.3 4.3 0 0112 7.2a4.3 4.3 0 017.5 3.1c0 5.5-7.5 10.2-7.5 10.2z"/>
+                      </svg>
+                    </button>
+                    <button id="artistBanBtn" class="pl-action-ico artist-ban-btn glass-surface" type="button">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="8.5"/><line x1="6.2" y1="6.2" x2="17.8" y2="17.8"/>
+                      </svg>
+                    </button>
+                    <button id="artistAltBtn" class="pl-action-ico artist-alt-btn glass-surface hidden" type="button"></button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="page-pad" style="padding-top: 8px;">
+              <div class="sec-head"><h2>Популярные треки</h2></div>
+              <div id="artistTracksList" class="tracks-list"></div>
+
+              <div id="artistAlbumsWrap" class="hidden" style="margin-top: 32px;">
+                <div class="sec-head">
+                  <h2>Альбомы и синглы</h2>
+                  <div class="carousel-nav">
+                    <button class="car-btn" data-target="artistAlbumsRow" data-dir="-1" type="button"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
+                    <button class="car-btn" data-target="artistAlbumsRow" data-dir="1" type="button"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button>
+                  </div>
+                </div>
+                <div id="artistAlbumsRow" class="h-scroll cards-carousel"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ALBUM / EP VIEW -->
+          <section id="viewAlbum" class="view hidden">
+            <div class="artist-banner">
+              <button id="albumBackBtn" class="back-icon-btn glass-surface" type="button">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>
+                </svg>
+              </button>
+              <div class="artist-hero-row">
+                <div class="pl-hero-cover-wrap">
+                  <img id="albumCoverBloom" class="art-bloom" alt="" aria-hidden="true" />
+                  <div class="pl-hero-cover"><img id="albumCover" alt="" /></div>
+                </div>
+                <div class="artist-hero-info">
+                  <div id="albumBadge" class="artist-badge"><span>Альбом</span></div>
+                  <h1 id="albumTitle"></h1>
+                  <div id="albumMeta" class="artist-stats"></div>
+                  <div class="artist-actions">
+                    <button id="albumPlayAll" class="play-fab-btn" type="button">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="margin-left: 1.5px;">
+                        <path d="M9.8 5.25C8.35 4.41 6.5 5.46 6.5 7.14v9.72c0 1.68 1.85 2.73 3.3 1.89l8.42-4.86c1.45-.84 1.45-2.94 0-3.78L9.8 5.25z"/>
+                      </svg>
+                    </button>
+                    <button id="albumShuffleBtn" class="pl-action-ico glass-surface" type="button">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M16.5 4.5H20V8"/><path d="M4 18.5c4.2 0 6.2-3.5 8-6.5s3.8-7.5 8-7.5"/>
+                        <path d="M16.5 19.5H20V16"/><path d="M4 5.5c3 0 4.8 1.8 6.2 4.2"/><path d="M13.8 14.3c1.5 2.4 3.2 4.2 6.2 4.2"/>
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="page-pad" style="padding-top: 8px;">
+              <div id="albumTracksList" class="tracks-list"></div>
+            </div>
+          </section>
+        </main>
+
+        <!-- Seamless Borderless Queue Drawer (Drag-and-Drop Reorderable!) -->
+        <aside id="queueDrawer" class="queue-drawer hidden">
+          <div class="queue-head">
+            <span>Очередь</span>
+            <div class="queue-head-actions">
+              <button id="queueClearBtn" class="icon-btn" type="button">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4.5 7h15"/><path d="M9.5 7V5a1.5 1.5 0 011.5-1.5h2A1.5 1.5 0 0114.5 5v2"/>
+                  <path d="M6.8 7l.8 11.4a2 2 0 002 1.85h4.8a2 2 0 002-1.85L17.2 7"/>
+                </svg>
+              </button>
+              <button id="queueClose" class="icon-btn" type="button">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
+              </button>
+            </div>
+          </div>
+          <div id="queueList" class="queue-list"></div>
+        </aside>
+
+        <!-- Player Bar -->
+        <footer class="player-dock" id="playerDock">
+          <div class="dock-progress-wrap" id="seekWrap">
+            <div id="seekTooltip" class="seek-tooltip hidden">0:00</div>
+            <div class="dock-progress-track">
+              <div id="trimStartZone" class="dock-trim-zone left hidden"></div>
+              <div id="trimEndZone" class="dock-trim-zone right hidden"></div>
+              <div id="abLoopRange" class="dock-ab-range hidden"></div>
+              <div class="dock-progress-fill" id="seekFill"></div>
+            </div>
+            <input id="seekBar" class="dock-seek-input" type="range" min="0" max="100" value="0" step="any" />
+          </div>
+
+          <div class="dock-left">
+            <button id="coverExpandBtn" class="dock-cover-btn cover-drop-target" type="button">
+              <img id="playerCoverBloom" class="dock-cover-bloom" alt="" aria-hidden="true" />
+              <img id="playerCover" class="dock-cover" alt="" />
+              <span class="cover-expand-ico">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/>
+                  <line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/>
+                </svg>
+              </span>
+            </button>
+            <div class="dock-meta">
+              <div id="playerTitle" class="dock-title shimmer-title">Ничего не играет</div>
+              <button id="playerArtist" class="dock-artist" type="button" disabled>WEB</button>
+            </div>
+            <button id="playerLikeBtn" class="like-btn" type="button">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 20.5s-7.5-4.7-7.5-10.2A4.3 4.3 0 0112 7.2a4.3 4.3 0 017.5 3.1c0 5.5-7.5 10.2-7.5 10.2z"/>
+              </svg>
+            </button>
+            <button id="playerAddPlBtn" class="icon-btn dock-add-pl" type="button">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+              </svg>
+            </button>
+            <button id="playerBanBtn" class="icon-btn dock-ban" type="button">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="8.5"/><line x1="6.2" y1="6.2" x2="17.8" y2="17.8"/>
+              </svg>
+            </button>
+            <button id="dockFlowWebBtn" class="icon-btn dock-flow-web" type="button" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="2.5" x2="12" y2="21.5"/>
+                <line x1="3.8" y1="7.25" x2="20.2" y2="16.75"/>
+                <line x1="20.2" y1="7.25" x2="3.8" y2="16.75"/>
+                <path d="M12 3.6Q15.3 6.3 19.3 7.8Q18.5 12 19.3 16.2Q15.3 17.7 12 20.4Q8.7 17.7 4.7 16.2Q5.5 12 4.7 7.8Q8.7 6.3 12 3.6Z"/>
+                <path d="M12 8L15.5 10V14L12 16L8.5 14V10Z"/>
+              </svg>
+            </button>
+          </div>
+
+          <div class="dock-center">
+            <button id="shuffleBtn" class="icon-btn dock-shuffle" type="button">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M16.5 4.5H20V8"/><path d="M4 18.5c4.2 0 6.2-3.5 8-6.5s3.8-7.5 8-7.5"/>
+                <path d="M16.5 19.5H20V16"/><path d="M4 5.5c3 0 4.8 1.8 6.2 4.2"/><path d="M13.8 14.3c1.5 2.4 3.2 4.2 6.2 4.2"/>
+              </svg>
+            </button>
+            <button id="prevBtn" class="icon-btn dock-prev" type="button">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                <rect x="5" y="6" width="2.2" height="12" rx="1.1"/>
+                <path d="M18 6.9v10.2c0 .8-.9 1.25-1.55.78l-7.2-5.1a.96.96 0 010-1.56l7.2-5.1c.65-.47 1.55-.02 1.55.78z"/>
+              </svg>
+            </button>
+            <button id="playBtn" class="dock-play" type="button">
+              <svg id="playIco" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="margin-left: 1.5px;">
+                <path d="M9.8 5.25C8.35 4.41 6.5 5.46 6.5 7.14v9.72c0 1.68 1.85 2.73 3.3 1.89l8.42-4.86c1.45-.84 1.45-2.94 0-3.78L9.8 5.25z"/>
+              </svg>
+              <svg id="pauseIco" class="hidden" width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                <rect x="6" y="4.5" width="4.4" height="15" rx="2.1"/><rect x="13.6" y="4.5" width="4.4" height="15" rx="2.1"/>
+              </svg>
+              <span id="playSpinner" class="play-spinner hidden"></span>
+            </button>
+            <button id="nextBtn" class="icon-btn dock-next" type="button">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M6 6.9v10.2c0 .8.9 1.25 1.55.78l7.2-5.1a.96.96 0 000-1.56l-7.2-5.1C6.9 5.65 6 6.1 6 6.9z"/>
+                <rect x="16.8" y="6" width="2.2" height="12" rx="1.1"/>
+              </svg>
+            </button>
+            <button id="repeatBtn" class="icon-btn dock-repeat" type="button">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17.5 3.5l2.5 2.5-2.5 2.5"/><path d="M4 11V9.5A3.5 3.5 0 017.5 6H20"/>
+                <path d="M6.5 20.5L4 18l2.5-2.5"/><path d="M20 13v1.5A3.5 3.5 0 0116.5 18H4"/>
+              </svg>
+            </button>
+          </div>
+
+          <div class="dock-right">
+            <span class="dock-time"><span id="timeCurrent">0:00</span><span class="time-sep">/</span><span id="timeTotal">0:00</span></span>
+            <button id="swapBadge" class="swap-badge hidden" type="button">SWAP</button>
+            <span id="streamBadge" class="dock-source-ico hidden"></span>
+            <button id="queueBtn" class="icon-btn dock-queue" type="button">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <line class="q-l1" x1="4.5" y1="6.5" x2="19.5" y2="6.5"/>
+                <line class="q-l2" x1="4.5" y1="12" x2="16" y2="12"/>
+                <line class="q-l3" x1="4.5" y1="17.5" x2="12.5" y2="17.5"/>
+              </svg>
+            </button>
+            <div class="vol-wrap">
+              <button id="muteBtn" class="icon-btn dock-vol" type="button" style="width: 26px; height: 26px;">
+                <svg id="volIcoOn" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M11 6.2L6.8 9.5H4.2A1.2 1.2 0 003 10.7v2.6a1.2 1.2 0 001.2 1.2h2.6l4.2 3.3V6.2z"/>
+                  <path class="vol-wave" d="M15.2 9.2a4.2 4.2 0 010 5.6"/>
+                  <path class="vol-wave" d="M17.8 6.8a7.4 7.4 0 010 10.4" opacity="0.6"/>
+                </svg>
+                <svg id="volIcoOff" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M11 6.2L6.8 9.5H4.2A1.2 1.2 0 003 10.7v2.6a1.2 1.2 0 001.2 1.2h2.6l4.2 3.3V6.2z"/>
+                  <line x1="16" y1="9.5" x2="21" y2="14.5"/><line x1="21" y1="9.5" x2="16" y2="14.5"/>
+                </svg>
+              </button>
+              <div class="fluid-slider vol-fluid" data-for="volumeBar">
+                <div class="fluid-track"><div class="fluid-fill"></div><div class="fluid-thumb"></div></div>
+                <input id="volumeBar" class="fluid-input" type="range" min="0" max="1" step="any" value="0.85" />
+              </div>
+            </div>
+          </div>
+        </footer>
+      </div>
+    </div>
+  </div>
+
+  <!-- Anchored Frosted Popovers: Add-to-Playlist, Playlist More, Track Context Menu & Mini Hover Cards -->
+  <div id="addToPlMenu" class="pl-popover glass-surface hidden"></div>
+  <div id="plMoreMenu" class="pl-popover track-ctx-menu glass-surface hidden"></div>
+  <div id="trackCtxMenu" class="pl-popover track-ctx-menu glass-surface hidden"></div>
+  <div id="artistHoverCard" class="artist-hover-card glass-surface hidden"></div>
+  <div id="trackHoverCard" class="track-hover-card artist-hover-card glass-surface hidden"></div>
+
+  <!-- Minimalist Create / Import Playlist Modal -->
+  <div id="playlistModal" class="pl-modal-backdrop hidden">
+    <form id="playlistModalForm" class="pl-modal glass-surface">
+      <div class="pl-modal-head">
+        <div class="seg-control pl-modal-tabs" id="plModalTabs">
+          <button class="seg-btn active" data-pl-mode="create" type="button">Создать</button>
+          <button class="seg-btn" data-pl-mode="import" type="button">Импорт</button>
+        </div>
+      </div>
+
+      <div id="plModalPaneCreate" class="pl-modal-pane">
+        <input id="playlistNameInput" class="pl-modal-input" type="text" placeholder="Название плейлиста..." maxlength="60" autocomplete="off" />
+      </div>
+
+      <div id="plModalPaneImport" class="pl-modal-pane hidden">
+        <div class="pl-import-field">
+          <span id="plImportBrandIco" class="pl-import-brand">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10 13a5 5 0 007.54.54l2.83-2.83a5 5 0 00-7.07-7.07L11.7 5.2"/>
+              <path d="M14 11a5 5 0 00-7.54-.54L3.63 13.3a5 5 0 007.07 7.07l1.6-1.6"/>
+            </svg>
+          </span>
+          <input id="playlistImportUrl" class="pl-modal-input pl-import-input" type="text" placeholder="Ссылка Spotify / SC или код WEBPL1:..." autocomplete="off" />
+        </div>
+        <div class="pl-import-file-row">
+          <button id="plImportWebplBtn" class="pill-btn" type="button">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><polyline points="14 3 14 8 19 8"/></svg>
+            <span>Файл .webpl</span>
+          </button>
+          <input id="plImportWebplInput" type="file" accept=".webpl,.json,application/json" style="display:none;" />
+        </div>
+        <div id="plImportHint" class="pl-import-hint">Ссылка Spotify / SoundCloud, код WEBPL1 или файл .webpl</div>
+      </div>
+
+      <div class="pl-modal-actions">
+        <button id="playlistModalCancel" class="pl-modal-btn ghost" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+        <button id="plModalSubmitBtn" class="pl-modal-btn primary" type="submit">
+          <svg id="plModalSubmitIco" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+          <span id="plModalSpinner" class="play-spinner hidden"></span>
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Stage 3: Playlist Duplicate & Reupload Audit Modal -->
+  <div id="plCleanModal" class="pl-modal-backdrop hidden">
+    <div class="pl-modal pl-modal-wide glass-surface">
+      <div class="modal-head-row">
+        <h3>Проверка плейлиста</h3>
+        <button id="plCleanCloseBtn" class="icon-btn" type="button">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
+        </button>
+      </div>
+      <div id="plCleanBody" class="audit-body"></div>
+      <div class="pl-modal-actions">
+        <button id="plCleanApplyBtn" class="pill-btn primary" type="button">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          <span>Применить</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stage 4: WEB Wrapped Stats Modal -->
+  <div id="wrappedModal" class="pl-modal-backdrop hidden">
+    <div class="pl-modal wrapped-modal glass-surface">
+      <div class="modal-head-row">
+        <div>
+          <h3>Итоги WEB</h3>
+          <div id="wrappedSub" class="modal-sub">Твоя статистика прослушиваний</div>
+        </div>
+        <div class="wrapped-head-right">
+          <div class="seg-control" id="wrappedRangeSeg">
+            <button class="seg-btn" data-range="week" type="button">Неделя</button>
+            <button class="seg-btn active" data-range="month" type="button">Месяц</button>
+            <button class="seg-btn" data-range="year" type="button">Год</button>
+          </div>
+          <button id="wrappedCloseBtn" class="icon-btn" type="button">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
+          </button>
+        </div>
+      </div>
+      <div id="wrappedBody" class="wrapped-body"></div>
+    </div>
+  </div>
+
+  <!-- Stage 4: Lyric PNG Card Generator Modal -->
+  <div id="lyricCardModal" class="pl-modal-backdrop hidden">
+    <div class="pl-modal lyric-card-modal glass-surface">
+      <div class="modal-head-row">
+        <h3>Карточка строчки</h3>
+        <button id="lyricCardCloseBtn" class="icon-btn" type="button">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="lc-split">
+        <div class="lc-preview-wrap">
+          <canvas id="lyricCardCanvas" width="1080" height="1350"></canvas>
+        </div>
+        <div class="lc-picker-col">
+          <div class="modal-sub">Выбери до 4 строчек (клик по строке):</div>
+          <div id="lcLinesList" class="lc-lines-list"></div>
+          <div class="pl-modal-actions" style="margin-top:auto;">
+            <button id="lcCopyBtn" class="pill-btn pill-ico primary" type="button" aria-label="Копировать PNG">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+              </svg>
+              <span class="ico-tip">Копировать PNG</span>
+            </button>
+            <button id="lcDownloadBtn" class="pill-btn pill-ico" type="button" aria-label="Скачать PNG">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 4v11.5"/><polyline points="7.5 11 12 15.5 16.5 11"/><path d="M4.5 19.5h15"/>
+              </svg>
+              <span class="ico-tip">Скачать PNG</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <audio id="audio" crossorigin="anonymous" preload="auto"></audio>
+  <audio id="audioB" crossorigin="anonymous" preload="auto"></audio>
+  <script src="/backgrounds.js"></script>
+  <script src="/atmosphere.js"></script>
+  <script src="/webdeck.js"></script>
+  <script src="/flowweb.js"></script>
+  <script src="/audiofx.js"></script>
+  <script src="/js/01-dom-state.js"></script>
+  <script src="/js/02-backgrounds-settings.js"></script>
+  <script src="/js/03-core-ui.js"></script>
+  <script src="/js/04-playlists-covers.js"></script>
+  <script src="/js/05-home-silk-render.js"></script>
+  <script src="/js/06-search-library.js"></script>
+  <script src="/js/07-audiofx-studio.js"></script>
+  <script src="/js/08-hover-tools.js"></script>
+  <script src="/js/09-player-engine.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

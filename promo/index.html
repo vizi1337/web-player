@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1920, initial-scale=1.0" />
+  <title>WEB 0.3.0 — Showcase</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./style.css" />
+  <script src="./assets/gsap.min.js"></script>
+  <script src="./assets/engines/backgrounds.js"></script>
+  <script src="./assets/engines/promo-visuals.js"></script>
+</head>
+<body>
+  <div id="root" data-composition-id="root" data-width="1920" data-height="1080" data-fps="30" data-duration="64">
+    <!-- Seamless 00:00-00:30 Looped Audio Track (g1xecat — день рождения) -->
+    <audio id="bgAudio" src="./assets/audio/bg-loop-64s.m4a" data-start="0" data-duration="64" data-volume="1" data-has-audio="true"></audio>
+
+    <!-- Hidden Eager Preload Pool for all 12 Hi-Res Covers -->
+    <div id="preloadPool" style="position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none;">
+      <img id="cov-01" src="./assets/covers/track-01.jpg" loading="eager" decoding="sync" alt="" />
+      <img id="cov-02" src="./assets/covers/track-02.jpg" loading="eager" decoding="sync" alt="" />
+      <img id="cov-03" src="./assets/covers/track-03.jpg" loading="eager" decoding="sync" alt="" />
+      <img id="cov-04" src="./assets/covers/track-04.jpg" loading="eager" decoding="sync" alt="" />
+      <img id="cov-05" src="./assets/covers/track-05.jpg" loading="eager" decoding="sync" alt="" />
+      <img id="cov-06" src="./assets/covers/track-06.jpg" loading="eager" decoding="sync" alt="" />
+      <img id="cov-07" src="./assets/covers/track-07.jpg" loading="eager" decoding="sync" alt="" />
+      <img id="cov-08" src="./assets/covers/track-08.jpg" loading="eager" decoding="sync" alt="" />
+      <img id="cov-09" src="./assets/covers/track-09.jpg" loading="eager" decoding="sync" alt="" />
+      <img id="cov-10" src="./assets/covers/track-10.jpg" loading="eager" decoding="sync" alt="" />
+      <img id="cov-11" src="./assets/covers/track-11.jpg" loading="eager" decoding="sync" alt="" />
+      <img id="cov-12" src="./assets/covers/track-12.jpg" loading="eager" decoding="sync" alt="" />
+    </div>
+
+    <!-- Real Fullscreen WebGL2 Canvas (all 12 WEB shaders + Custom BG Studio filters!) -->
+    <canvas id="bgCanvas" width="1920" height="1080"></canvas>
+    <div id="vignetteLayer" class="vignette-layer"></div>
+
+    <!-- ================================================================
+         ACT 1 (0-4s): SIGNATURE WEB SPIDERWEB INTRO
+         ================================================================ -->
+    <section id="sceneIntro" class="scene">
+      <div class="intro-wrap">
+        <svg id="introWebSvg" class="intro-web-svg" viewBox="-32 -32 64 64" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <g id="introWebOuter">
+            <g transform="rotate(90) translate(-27 -5)">
+              <path class="iw-s" d="M27 5L4 5"/><path class="iw-s" d="M27 5L7.1 16.5"/><path class="iw-s" d="M27 5L15.5 24.9"/>
+              <path class="iw-r" d="M19.4 5Q20.8 6.7 20.4 8.8Q22.5 9.5 23.2 11.6Q25.3 11.2 27 12.6"/>
+              <path class="iw-r" d="M12.6 5Q15.3 8.1 14.5 12.2Q18.4 13.6 19.8 17.5Q23.9 16.7 27 19.4"/>
+              <path class="iw-r" d="M6 5Q10 9.6 8.8 15.5Q14.5 17.5 16.5 23.2Q22.4 22 27 26"/>
+            </g>
+            <g transform="rotate(180) translate(-27 -5)">
+              <path class="iw-s" d="M27 5L4 5"/><path class="iw-s" d="M27 5L7.1 16.5"/><path class="iw-s" d="M27 5L15.5 24.9"/>
+              <path class="iw-r" d="M19.4 5Q20.8 6.7 20.4 8.8Q22.5 9.5 23.2 11.6Q25.3 11.2 27 12.6"/>
+              <path class="iw-r" d="M12.6 5Q15.3 8.1 14.5 12.2Q18.4 13.6 19.8 17.5Q23.9 16.7 27 19.4"/>
+              <path class="iw-r" d="M6 5Q10 9.6 8.8 15.5Q14.5 17.5 16.5 23.2Q22.4 22 27 26"/>
+            </g>
+            <g transform="rotate(270) translate(-27 -5)">
+              <path class="iw-s" d="M27 5L4 5"/><path class="iw-s" d="M27 5L7.1 16.5"/><path class="iw-s" d="M27 5L15.5 24.9"/>
+              <path class="iw-r" d="M19.4 5Q20.8 6.7 20.4 8.8Q22.5 9.5 23.2 11.6Q25.3 11.2 27 12.6"/>
+              <path class="iw-r" d="M12.6 5Q15.3 8.1 14.5 12.2Q18.4 13.6 19.8 17.5Q23.9 16.7 27 19.4"/>
+              <path class="iw-r" d="M6 5Q10 9.6 8.8 15.5Q14.5 17.5 16.5 23.2Q22.4 22 27 26"/>
+            </g>
+          </g>
+          <g id="introWebCore">
+            <g transform="translate(-27 -5)">
+              <path class="iw-s" d="M27 5L4 5"/><path class="iw-s" d="M27 5L27 28"/><path class="iw-s" d="M27 5L7.1 16.5"/><path class="iw-s" d="M27 5L15.5 24.9"/>
+              <path class="iw-r" d="M19.4 5Q20.8 6.7 20.4 8.8Q22.5 9.5 23.2 11.6Q25.3 11.2 27 12.6"/>
+              <path class="iw-r" d="M12.6 5Q15.3 8.1 14.5 12.2Q18.4 13.6 19.8 17.5Q23.9 16.7 27 19.4"/>
+              <path class="iw-r" d="M6 5Q10 9.6 8.8 15.5Q14.5 17.5 16.5 23.2Q22.4 22 27 26"/>
+            </g>
+          </g>
+        </svg>
+        <div id="introWordmark" class="intro-wordmark">
+          <div class="intro-title">WEB</div>
+          <div class="intro-ver">VERSION 0.3.0 · DESKTOP AUDIO</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         ACT 2 (4-9s): OVERVIEW + SEARCH (SC & SPOTIFY + HOVER CARDS)
+         ================================================================ -->
+    <section id="sceneSearch" class="scene">
+      <div class="scene-kicker">
+        <span class="kicker-pill">SoundCloud + Spotify</span>
+        <span class="kicker-sub">Единый поиск · Zero-VPN · Мгновенные ховер-карточки</span>
+      </div>
+      <div id="searchWin" class="app-window">
+        <div class="win-titlebar">
+          <img class="win-brand-dot" src="./assets/favicon.png" alt="" />
+          <div class="win-lights">
+            <span class="win-light y"></span>
+            <span class="win-light g"></span>
+            <span class="win-light r"></span>
+          </div>
+        </div>
+        <div class="win-body">
+          <div class="win-rail">
+            <div class="rail-ico">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+            </div>
+            <div class="rail-ico active">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>
+            </div>
+            <div class="rail-ico">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20.5S4 15.2 4 9.5A4.5 4.5 0 0 1 12 6.8 4.5 4.5 0 0 1 20 9.5c0 5.7-8 11-8 11z"/></svg>
+            </div>
+          </div>
+          <div class="win-stage">
+            <div class="search-bar-row">
+              <div class="search-input-box">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.48)" stroke-width="1.9"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>
+                <span id="searchTypedText">dontneedaglory · ONDA ANDAR · AQUAKEY</span>
+              </div>
+              <div class="src-pills">
+                <div id="srcPillSc" class="src-pill">
+                  <svg width="22" height="14" viewBox="0 0 24 14" fill="#ff7a29"><path d="M18.6 5.6c-.4 0-.8.1-1.2.2-.3-2.9-2.7-5.2-5.7-5.2-1.1 0-2.1.3-3 .9-.3.2-.4.5-.4.8v10.2c0 .5.4.9.9.9h9.4c2.1 0 3.9-1.7 3.9-3.9s-1.8-3.9-3.9-3.9zM6 3.5c-.4 0-.7.3-.7.7v8.5c0 .4.3.7.7.7s.7-.3.7-.7V4.2c0-.4-.3-.7-.7-.7zm-2.8 2c-.4 0-.7.3-.7.7v6.5c0 .4.3.7.7.7s.7-.3.7-.7V6.2c0-.4-.3-.7-.7-.7zM.7 7.6c-.4 0-.7.3-.7.7v4.4c0 .4.3.7.7.7s.7-.3.7-.7V8.3c0-.4-.3-.7-.7-.7z"/></svg>
+                </div>
+                <div id="srcPillSp" class="src-pill active">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="#1ed760"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm4.6 14.4c-.2.3-.6.4-.9.2-2.5-1.5-5.6-1.9-9.3-1-.4.1-.7-.1-.8-.5-.1-.4.1-.7.5-.8 4.1-.9 7.6-.5 10.3 1.2.3.2.4.6.2.9zm1.2-2.7c-.2.3-.7.5-1 .2-2.9-1.8-7.2-2.3-10.6-1.2-.4.1-.9-.1-1-.5-.1-.4.1-.9.5-1 3.9-1.2 8.7-.6 12 1.4.3.2.4.7.1 1.1zm.1-2.8C14.5 8.9 9 8.7 5.7 9.7c-.5.2-1-.1-1.2-.6-.2-.5.1-1 .6-1.2 3.8-1.1 9.9-.9 13.8 1.4.4.3.6.8.3 1.3-.3.4-.9.6-1.3.3z"/></svg>
+                </div>
+              </div>
+            </div>
+
+            <div class="search-grid">
+              <div class="top-result-card">
+                <img class="top-res-art" src="./assets/covers/track-01.jpg" alt="" />
+                <div>
+                  <div class="top-res-title">Компромат</div>
+                  <div class="top-res-sub">dontneedaglory · Spotify</div>
+                </div>
+              </div>
+              <div class="track-rows">
+                <div id="sRow1" class="t-row">
+                  <img src="./assets/covers/track-05.jpg" alt="" />
+                  <div><div class="t-row-title">suomi mania</div><div class="t-row-artist">ONDA ANDAR</div></div>
+                  <div style="font-size:12px;color:#1ed760;opacity:0.8;">Spotify</div>
+                  <div class="t-row-dur">1:59</div>
+                </div>
+                <div id="sRow2" class="t-row">
+                  <img src="./assets/covers/track-06.jpg" alt="" />
+                  <div><div class="t-row-title">No Trust</div><div class="t-row-artist">AQUAKEY</div></div>
+                  <div style="font-size:12px;color:#1ed760;opacity:0.8;">Spotify</div>
+                  <div class="t-row-dur">3:03</div>
+                </div>
+                <div id="sRow3" class="t-row">
+                  <img src="./assets/covers/track-02.jpg" alt="" />
+                  <div><div class="t-row-title">Пятый день недели</div><div class="t-row-artist">Автоспорт</div></div>
+                  <div style="font-size:12px;color:#ff7a29;opacity:0.85;">SoundCloud</div>
+                  <div class="t-row-dur">1:56</div>
+                </div>
+                <div id="sRow4" class="t-row">
+                  <img src="./assets/covers/track-03.jpg" alt="" />
+                  <div><div class="t-row-title">Ханнамонтана</div><div class="t-row-artist">Poshlaya Molly</div></div>
+                  <div style="font-size:12px;color:#1ed760;opacity:0.8;">Spotify</div>
+                  <div class="t-row-dur">3:11</div>
+                </div>
+                <div id="sRow5" class="t-row">
+                  <img src="./assets/covers/track-07.jpg" alt="" />
+                  <div><div class="t-row-title">¥$£ Luv</div><div class="t-row-artist">benjamingotbenz</div></div>
+                  <div style="font-size:12px;color:#1ed760;opacity:0.8;">Spotify</div>
+                  <div class="t-row-dur">1:58</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Track Hover Card -->
+            <div id="demoTrackHover" class="hover-mini-card" style="left:650px;top:245px;opacity:0;">
+              <div class="hmc-head">
+                <img class="hmc-art" src="./assets/covers/track-06.jpg" alt="" />
+                <div>
+                  <div class="hmc-name">No Trust</div>
+                  <div class="hmc-sub">AQUAKEY · 3:03</div>
+                </div>
+              </div>
+              <div class="hmc-actions">
+                <div class="hmc-btn primary">Играть</div>
+                <div class="hmc-btn">Silk по треку</div>
+                <div class="hmc-btn">В очередь</div>
+              </div>
+            </div>
+
+            <!-- Artist Hover Card -->
+            <div id="demoArtistHover" class="hover-mini-card" style="left:790px;top:380px;opacity:0;">
+              <div class="hmc-head">
+                <img class="hmc-art round" src="./assets/covers/track-02.jpg" alt="" />
+                <div>
+                  <div class="hmc-name">Автоспорт</div>
+                  <div class="hmc-sub">Артист · SoundCloud & Spotify</div>
+                </div>
+              </div>
+              <div class="hmc-actions">
+                <div class="hmc-btn primary">Профиль</div>
+                <div class="hmc-btn">Лайк</div>
+                <div class="hmc-btn">Silk</div>
+              </div>
+            </div>
+
+            <div id="searchCursor" class="demo-cursor" style="left:580px;top:230px;opacity:0;"></div>
+          </div>
+        </div>
+        <div class="win-dock">
+          <div class="dock-track">
+            <img class="dock-art" src="./assets/covers/track-01.jpg" alt="" />
+            <div><div class="dock-title">Компромат</div><div class="dock-artist">dontneedaglory</div></div>
+          </div>
+          <div class="dock-center">
+            <div class="dock-controls">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" opacity="0.65"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
+              <div class="dock-play-btn"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></div>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" opacity="0.65"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></svg>
+            </div>
+            <div class="dock-bar-track"><div id="searchBarFill" class="dock-bar-fill" style="width:34%;"></div></div>
+          </div>
+          <div style="text-align:right;font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums;">0:57 / 2:48</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         ACT 3 (9-30s): ALL 12 LIVE WEBGL2 SHADERS + COLLAPSIBLE DRAWER
+         ================================================================ -->
+    <section id="sceneShaders" class="scene">
+      <div class="scene-kicker">
+        <span class="kicker-pill">12 WebGL2 Shaders</span>
+        <span class="kicker-sub">Живые Oklab-палитры под каждую обложку</span>
+      </div>
+
+      <div id="shaderBadgeTop" class="shader-badge-top">
+        <span id="shaderIdxEl" class="shader-idx">01 / 12</span>
+        <span id="shaderNameEl" class="shader-name">Grainient</span>
+        <div class="shader-swatch-dots">
+          <span id="swDot0" class="shader-swatch-dot"></span>
+          <span id="swDot1" class="shader-swatch-dot"></span>
+          <span id="swDot2" class="shader-swatch-dot"></span>
+        </div>
+      </div>
+
+      <div id="npShowcaseCard" class="np-showcase-card">
+        <div class="np-cover-wrap">
+          <img id="npBloomImg" class="np-cover-bloom" src="./assets/covers/track-01.jpg" alt="" />
+          <img id="npCoverImg" class="np-cover-img" src="./assets/covers/track-01.jpg" alt="" />
+        </div>
+        <div class="np-meta">
+          <div id="npTitleEl" class="np-track-title">Компромат</div>
+          <div id="npArtistEl" class="np-track-artist">dontneedaglory</div>
+        </div>
+      </div>
+
+      <!-- Authentic Collapsible Shader Switcher Chevron + Tray -->
+      <div id="npShaderDock" class="np-shader-dock">
+        <div id="npShaderChevron" class="np-shader-chevron">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </div>
+        <div id="npShaderTray" class="np-shader-tray" style="max-width:0px;opacity:0;">
+          <span class="np-shader-chip" data-s="grainient">Grainient</span>
+          <span class="np-shader-chip" data-s="aurora">Aurora</span>
+          <span class="np-shader-chip" data-s="heatwave">Heatwave</span>
+          <span class="np-shader-chip" data-s="dither">Dither</span>
+          <span class="np-shader-chip" data-s="iridescence">Iridescence</span>
+          <span class="np-shader-chip" data-s="microslats">Micro Slats</span>
+          <span class="np-shader-chip" data-s="shapewaves">Shape Waves</span>
+          <span class="np-shader-chip" data-s="pixel-blast">Pixel Blast</span>
+          <span class="np-shader-chip" data-s="side-rays">Side Rays</span>
+          <span class="np-shader-chip" data-s="ascii">ASCII</span>
+          <span class="np-shader-chip" data-s="crt">CRT</span>
+          <span class="np-shader-chip" data-s="letter-glitch">Glitch</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         ACT 4 (30-36s): CUSTOM BACKGROUND STUDIO (DITHER VEIL / HALFTONE / LIQUID)
+         ================================================================ -->
+    <section id="sceneCustomBg" class="scene">
+      <div class="scene-kicker">
+        <span class="kicker-pill">Custom Background Studio</span>
+        <span class="kicker-sub">Свой арт или видео · Живые WebGL2-фильтры по следу курсора</span>
+      </div>
+
+      <div id="cbgCursor" class="demo-cursor" style="left:960px;top:460px;"></div>
+
+      <div class="cbg-studio-panel">
+        <div class="cbg-top-row">
+          <div>
+            <div class="cbg-title">Живые фильтры Custom Studio</div>
+            <div class="cbg-sub">PNG · WebP · GIF · MP4 · Реакция на курсор и ритм</div>
+          </div>
+          <span id="cbgActiveTag" class="kicker-pill" style="background:rgba(255,255,255,0.12);">Dither Veil</span>
+        </div>
+        <div class="cbg-pills">
+          <div id="cbgPill0" class="cbg-pill active">
+            <div class="cbg-pill-name">Dither Veil</div>
+            <div class="cbg-pill-desc">Bayer-вуаль + прожиг курсором</div>
+          </div>
+          <div id="cbgPill1" class="cbg-pill">
+            <div class="cbg-pill-name">Halftone Reveal</div>
+            <div class="cbg-pill-desc">Растровая сетка 30° + раскрытие</div>
+          </div>
+          <div id="cbgPill2" class="cbg-pill">
+            <div class="cbg-pill-name">Liquid</div>
+            <div class="cbg-pill-desc">Преломление стекла + дисперсия</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         ACT 5 (36-43s): WEB DECK & LIVE LYRICS (VINYL <-> CIRCLE + ZEN)
+         ================================================================ -->
+    <section id="sceneDeck" class="scene">
+      <div id="deckKicker" class="scene-kicker">
+        <span class="kicker-pill">WEB Deck &amp; Live Lyrics</span>
+        <span class="kicker-sub">Пластинка ↔ Круглая обложка · Караоке · Перевод · Zen-глазик</span>
+      </div>
+
+      <div class="deck-left">
+        <div class="deck-stage-box">
+          <canvas id="vinylCanvas" width="440" height="440"></canvas>
+          <img id="circleArtDisc" class="circle-art-disc" src="./assets/covers/track-05.jpg" alt="" style="opacity:0;" />
+        </div>
+        <div id="deckModePill" class="deck-mode-pill">Виниловая пластинка · ONDA ANDAR — suomi mania</div>
+      </div>
+
+      <div class="lyrics-col">
+        <div id="lyricsToolsRow" class="lyrics-tools-row">
+          <span id="trChip" class="l-tool-chip">Перевод RU</span>
+          <span id="zenChip" class="l-tool-chip">Zen-режим</span>
+        </div>
+        <div class="lyrics-list">
+          <div id="lyr0" class="lyric-item">
+            <div>Lights flicker out on the winter avenue</div>
+            <div class="lyric-tr" style="opacity:0;">Огни мерцают на зимнем проспекте</div>
+          </div>
+          <div id="lyr1" class="lyric-item active">
+            <div>Midnight static humming through the glass</div>
+            <div class="lyric-tr" style="opacity:0;">Полуночный шум вибрирует сквозь стекло</div>
+          </div>
+          <div id="lyr2" class="lyric-item">
+            <div>Every single color melts into the sound</div>
+            <div class="lyric-tr" style="opacity:0;">Каждый оттенок растворяется в звуке</div>
+          </div>
+          <div id="lyr3" class="lyric-item">
+            <div>Hold the frequency until the morning comes</div>
+            <div class="lyric-tr" style="opacity:0;">Держи эту частоту до самого утра</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         ACT 6 (43-49s): SILK LIVING SPIDERWEB CONSTELLATION
+         ================================================================ -->
+    <section id="sceneSilk" class="scene">
+      <div class="scene-kicker">
+        <span class="kicker-pill">Silk</span>
+        <span class="kicker-sub">Умная паутина рекомендаций · Нити реагируют на движение</span>
+      </div>
+
+      <canvas id="silkCanvas" width="1760" height="920"></canvas>
+
+      <div class="silk-vibe-bar">
+        <div id="silkC0" class="silk-chip active">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg>
+          <span id="silkTip0" class="silk-tip-up">Баланс</span>
+        </div>
+        <div id="silkC1" class="silk-chip">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          <span id="silkTip1" class="silk-tip-up" style="opacity:0;">Ночной вайб</span>
+        </div>
+        <div id="silkC2" class="silk-chip">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          <span id="silkTip2" class="silk-tip-up" style="opacity:0;">Энергия</span>
+        </div>
+        <div id="silkC3" class="silk-chip">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+          <span id="silkTip3" class="silk-tip-up" style="opacity:0;">Язык · RU</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         ACT 7 (49-57s): THEMES (DARK -> MILK -> LIGHT) + SNOW CAP & RAIN
+         ================================================================ -->
+    <section id="sceneThemes" class="scene">
+      <div class="scene-kicker">
+        <span id="themeKickerPill" class="kicker-pill">Темы и Атмосфера</span>
+        <span id="themeKickerSub" class="kicker-sub">Тёмная → Молочная → Светлая · Снежная шапка &amp; Дождь</span>
+      </div>
+
+      <div id="themeWin" class="app-window">
+        <div class="win-titlebar">
+          <img class="win-brand-dot" src="./assets/favicon.png" alt="" />
+          <div class="win-lights">
+            <span class="win-light y"></span>
+            <span class="win-light g"></span>
+            <span class="win-light r"></span>
+          </div>
+        </div>
+        <div class="win-body">
+          <div class="win-rail">
+            <div class="rail-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></div>
+            <div class="rail-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg></div>
+            <div class="rail-ico active"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></div>
+          </div>
+          <div id="themeStage" class="win-stage">
+            <canvas id="atmoCanvas" width="1600" height="760"></canvas>
+
+            <div style="display:flex;align-items:baseline;justify-content:space-between;position:relative;z-index:5;">
+              <div style="font-size:32px;font-weight:600;letter-spacing:-0.03em;">Оформление</div>
+              <div id="themeNameBadge" style="font-size:16px;font-weight:500;opacity:0.65;">Тёмная тема · Снег</div>
+            </div>
+
+            <div class="theme-settings-grid" style="position:relative;z-index:5;">
+              <div class="theme-card">
+                <div class="theme-card-head">
+                  <div>
+                    <div class="theme-card-title">Тема интерфейса</div>
+                    <div class="theme-card-sub">Мгновенная адаптация контраста и стекла</div>
+                  </div>
+                  <div class="theme-swatches">
+                    <div id="swDark" class="t-swatch dark active"></div>
+                    <div id="swMilk" class="t-swatch milk"></div>
+                    <div id="swLight" class="t-swatch light"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="theme-card">
+                <div class="theme-card-head">
+                  <div>
+                    <div class="theme-card-title">Атмосфера</div>
+                    <div class="theme-card-sub">Снежная шапка на доке и капли дождя</div>
+                  </div>
+                  <div class="atmo-pills">
+                    <div id="atmoSnowPill" class="atmo-pill active">Снег</div>
+                    <div id="atmoRainPill" class="atmo-pill">Дождь</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="track-rows" style="position:relative;z-index:5;margin-top:6px;">
+              <div class="t-row" style="background:var(--win-row-bg,rgba(255,255,255,0.04));">
+                <img src="./assets/covers/track-09.jpg" alt="" />
+                <div><div class="t-row-title">Звезда упала</div><div class="t-row-artist" style="color:var(--win-muted);">Sqwore</div></div>
+                <div style="font-size:12px;opacity:0.55;">320k</div>
+                <div class="t-row-dur" style="color:var(--win-muted);">1:35</div>
+              </div>
+              <div class="t-row" style="background:var(--win-row-bg,rgba(255,255,255,0.04));">
+                <img src="./assets/covers/track-10.jpg" alt="" />
+                <div><div class="t-row-title">Зависим</div><div class="t-row-artist" style="color:var(--win-muted);">Heronwater</div></div>
+                <div style="font-size:12px;opacity:0.55;">320k</div>
+                <div class="t-row-dur" style="color:var(--win-muted);">2:52</div>
+              </div>
+              <div class="t-row" style="background:var(--win-row-bg,rgba(255,255,255,0.04));">
+                <img src="./assets/covers/track-12.jpg" alt="" />
+                <div><div class="t-row-title">ты не поймёшь</div><div class="t-row-artist" style="color:var(--win-muted);">СТИНТ</div></div>
+                <div style="font-size:12px;opacity:0.55;">320k</div>
+                <div class="t-row-dur" style="color:var(--win-muted);">2:31</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="win-dock">
+          <div class="dock-track">
+            <img class="dock-art" src="./assets/covers/track-09.jpg" alt="" />
+            <div><div class="dock-title">Звезда упала</div><div class="dock-artist">Sqwore</div></div>
+          </div>
+          <div class="dock-center">
+            <div class="dock-controls">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" opacity="0.65"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
+              <div class="dock-play-btn"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></div>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" opacity="0.65"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></svg>
+            </div>
+            <div class="dock-bar-track"><div class="dock-bar-fill" style="width:62%;"></div></div>
+          </div>
+          <div style="text-align:right;font-size:12px;color:var(--win-muted);font-variant-numeric:tabular-nums;">0:59 / 1:35</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         ACT 8A (57-60.6s): 8-BAND EQ + A-B TRIM TIMELINE
+         ================================================================ -->
+    <section id="sceneAudioFinale" class="scene">
+      <div class="scene-kicker">
+        <span class="kicker-pill">Studio Audio Engine</span>
+        <span class="kicker-sub">Dual-Deck Gapless · 8-полосный EQ · Обрезка и A–B луп</span>
+      </div>
+
+      <div class="audio-studio-wrap">
+        <div class="studio-card">
+          <div>
+            <div style="font-size:22px;font-weight:600;letter-spacing:-0.02em;">8-полосный эквалайзер</div>
+            <div style="font-size:13.5px;color:var(--muted);margin-top:4px;">Web Audio Biquad · Zero-Latency</div>
+          </div>
+          <div class="eq-bars">
+            <div class="eq-col"><div class="eq-track"><div id="eqF0" class="eq-fill" style="height:68%;"></div></div><span class="eq-lbl">60</span></div>
+            <div class="eq-col"><div class="eq-track"><div id="eqF1" class="eq-fill" style="height:76%;"></div></div><span class="eq-lbl">150</span></div>
+            <div class="eq-col"><div class="eq-track"><div id="eqF2" class="eq-fill" style="height:54%;"></div></div><span class="eq-lbl">400</span></div>
+            <div class="eq-col"><div class="eq-track"><div id="eqF3" class="eq-fill" style="height:48%;"></div></div><span class="eq-lbl">1k</span></div>
+            <div class="eq-col"><div class="eq-track"><div id="eqF4" class="eq-fill" style="height:62%;"></div></div><span class="eq-lbl">2.4k</span></div>
+            <div class="eq-col"><div class="eq-track"><div id="eqF5" class="eq-fill" style="height:72%;"></div></div><span class="eq-lbl">6k</span></div>
+            <div class="eq-col"><div class="eq-track"><div id="eqF6" class="eq-fill" style="height:80%;"></div></div><span class="eq-lbl">12k</span></div>
+            <div class="eq-col"><div class="eq-track"><div id="eqF7" class="eq-fill" style="height:66%;"></div></div><span class="eq-lbl">16k</span></div>
+          </div>
+          <div class="eq-presets-row">
+            <span id="eqP0" class="eq-preset-pill">Flat</span>
+            <span id="eqP1" class="eq-preset-pill active">Bass Boost</span>
+            <span id="eqP2" class="eq-preset-pill">Vocal</span>
+            <span id="eqP3" class="eq-preset-pill">Night</span>
+            <span id="eqP4" class="eq-preset-pill">Club</span>
+            <span id="eqP5" class="eq-preset-pill">Acoustic</span>
+          </div>
+        </div>
+
+        <div class="studio-card">
+          <div>
+            <div style="font-size:22px;font-weight:600;letter-spacing:-0.02em;">A–B луп и обрезка трека</div>
+            <div style="font-size:13.5px;color:var(--muted);margin-top:4px;">Интерактивный мини-таймлайн с сохранением по треку</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:14px;">
+            <img src="./assets/covers/track-01.jpg" style="width:54px;height:54px;border-radius:12px;object-fit:cover;" alt="" />
+            <div>
+              <div style="font-size:17px;font-weight:600;">Компромат</div>
+              <div style="font-size:13.5px;color:var(--muted);">dontneedaglory · Loop 0:24 — 1:18</div>
+            </div>
+          </div>
+          <div class="ab-timeline-box">
+            <div id="abWaveBars" class="ab-wave-bars"></div>
+            <div id="abLoopReg" class="ab-loop-region" style="left:18%;right:36%;"></div>
+            <div id="abPlayhead" class="ab-playhead" style="left:32%;"></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums;">
+            <span>A · 0:24</span>
+            <span style="color:#fff;font-weight:500;">Gapless Dual-Deck · 0ms</span>
+            <span>B · 1:18</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         ACT 8B (60.6-64s): CLEAN APPLE/LINEAR END-SLATE
+         ================================================================ -->
+    <section id="sceneFinale" class="scene">
+      <img id="finaleLogo" class="finale-logo" src="./assets/favicon.png" alt="" />
+      <div id="finaleBrand" class="finale-brand">WEB 0.3.0</div>
+      <div id="finaleSub" class="finale-sub">Portable · Zero-VPN · SoundCloud + Spotify</div>
+    </section>
+  </div>
+
+  <script src="./promo.js"></script>
+</body>
+</html>
