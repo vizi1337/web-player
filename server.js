@@ -12,6 +12,7 @@ const { createVibeEngine } = require('./lib/vibe-engine');
 const { createDiscordRpc } = require('./lib/discord-rpc');
 const { createCacheManager } = require('./lib/cache-manager');
 const { createToolsManager } = require('./lib/tools-manager');
+const { createUpdater } = require('./lib/updater');
 const { createYoutube } = require('./lib/youtube');
 const { createLyrics } = require('./lib/lyrics');
 const { createSoundCloud } = require('./lib/soundcloud');
@@ -35,6 +36,7 @@ const cacheManager = createCacheManager({
   coversDir: stateStore.COVERS_DIR
 });
 const toolsManager = createToolsManager({ rootDir: __dirname, ytdlpBin: YTDLP_BIN });
+const updater = createUpdater({ rootDir: __dirname, net, readUserState: stateStore.readUserState });
 
 // --- Media & Catalog Subsystems ---
 const youtube = createYoutube({
@@ -85,6 +87,7 @@ const handleApiRequest = createApiRouter({
   discordRpc,
   cacheManager,
   toolsManager,
+  updater,
   vibeEngine,
   youtube,
   soundcloud,

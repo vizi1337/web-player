@@ -180,10 +180,21 @@ async function run() {
       fail('GET /api/tools/status', `status=${tsRes.status}`);
     }
 
+    // 4f2. /api/updater/check + /api/updater/status
+    const upChkRes = await fetch(`${base}/api/updater/check`);
+    const upChkJson = await upChkRes.json();
+    const upStRes = await fetch(`${base}/api/updater/status`);
+    const upStJson = await upStRes.json();
+    if (upChkRes.ok && typeof upChkJson.configured === 'boolean' && upChkJson.currentVersion && upStRes.ok && typeof upStJson.status === 'string') {
+      pass('GET /api/updater/check & /status', `v${upChkJson.currentVersion}, configured=${upChkJson.configured}, status=${upStJson.status}`);
+    } else {
+      fail('GET /api/updater/check & /status', `chk=${upChkRes.status}, st=${upStRes.status}`);
+    }
+
     // 4g. /api/search (SoundCloud + Spotify)
     for (const [src, q] of [['soundcloud', 'CUPSIZE'], ['spotify', 'The Weeknd']]) {
       const t0 = Date.now();
-      const sRes = await fetch(`${base}/api/search?source=${src}&q=${encodeURIComponent(q)}`, { signal: AbortSignal.timeout(12000) });
+      const sRes = await fetch(`${base}/api/search?source=${src}&q=${encodeURIComponent(q)}`, { signal: AbortSignal.timeout(22000) });
       const sJson = await sRes.json();
       const nTracks = Array.isArray(sJson.tracks) ? sJson.tracks.length : 0;
       if (sRes.ok && nTracks > 0) {

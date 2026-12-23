@@ -44,11 +44,7 @@ foreach ($f in @('server.js', 'package.json', 'package-lock.json')) {
   if (Test-Path $src) { Copy-Item -Path $src -Destination (Join-Path $OutDir $f) }
 }
 
-# Optional relay.txt if present
-$RelaySrc = Join-Path $Root 'relay.txt'
-if (Test-Path $RelaySrc) {
-  Copy-Item -Path $RelaySrc -Destination (Join-Path $OutDir 'relay.txt')
-}
+# Personal relay.txt is intentionally NEVER bundled into public releases!
 
 Copy-Item -Recurse -Force -Path (Join-Path $Root 'lib') -Destination (Join-Path $OutDir 'lib')
 Copy-Item -Recurse -Force -Path (Join-Path $Root 'public') -Destination (Join-Path $OutDir 'public')
@@ -79,9 +75,9 @@ WEB v0.3.0 — Портативный музыкальный плеер (SoundCl
     (также его можно очистить в Настройках -> Оформление -> Кэш и хранилище).
 
 Сеть / Zero-VPN:
-  - Если включён режим Relay и рядом есть файл relay.txt, адрес подхватится
-    автоматически. Режим соединения (Локальный / Relay / Прямой / Proxy)
-    переключается в Настройках -> Сеть.
+  - Работает без VPN из коробки (встроенный локальный IPv4 DoH + самообучающийся DPI-обход).
+  - При желании можно переключить режим (Локальный / Прямой / Relay / Proxy)
+    в Настройках -> Сеть.
 
 Горячие клавиши:
   - Пробел — плей / пауза
@@ -91,10 +87,13 @@ WEB v0.3.0 — Портативный музыкальный плеер (SoundCl
 "@
 [System.IO.File]::WriteAllText((Join-Path $OutDir 'README.txt'), $ReadmeContent, [System.Text.UTF8Encoding]::new($false))
 
-# Verify no personal data accidentally leaked
+# Verify no personal data or relay.txt accidentally leaked
 $Leaked = Get-ChildItem -Path (Join-Path $OutDir 'data') -Force -ErrorAction SilentlyContinue
 if ($Leaked) {
   throw "Unexpected files found in portable data/ directory!"
+}
+if (Test-Path (Join-Path $OutDir 'relay.txt')) {
+  throw "Personal relay.txt leaked into portable package!"
 }
 
 # Pack ZIP cleanly using .NET ZipFile (fast & reliable in PS 5.1)

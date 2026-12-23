@@ -489,6 +489,10 @@ const cacheStatsDesc = document.getElementById('cacheStatsDesc');
 const clearTempCacheBtn = document.getElementById('clearTempCacheBtn');
 const ytdlpStatusDesc = document.getElementById('ytdlpStatusDesc');
 const updateYtDlpBtn = document.getElementById('updateYtDlpBtn');
+const appUpdateDesc = document.getElementById('appUpdateDesc');
+const checkUpdateBtn = document.getElementById('checkUpdateBtn');
+const installUpdateBtn = document.getElementById('installUpdateBtn');
+let updatePollTimer = null;
 
 function formatBytesMb(bytes) {
   const b = Math.max(0, Number(bytes || 0));
@@ -523,7 +527,112 @@ async function refreshStorageAndToolsUI(forceTools = false) {
       })
       .catch(() => {});
   }
+  refreshAppUpdateUI(forceTools, false);
 }
+
+function renderAppUpdateInfo(d) {
+  if (!appUpdateDesc || !d) return;
+  const cur = d.currentVersion || '0.3.0';
+  if (!d.configured) {
+    appUpdateDesc.textContent = `WEB v${cur} · канал обновлений не привязан`;
+    installUpdateBtn?.classList.add('hidden');
+    return;
+  }
+  if (d.error) {
+    appUpdateDesc.textContent = `WEB v${cur} · не удалось проверить обновления`;
+    installUpdateBtn?.classList.toggle('hidden', !d.hasUpdate);
+    return;
+  }
+  if (d.hasUpdate) {
+    const sizeTxt = d.assetSize ? ` (${formatBytesMb(d.assetSize)})` : '';
+    appUpdateDesc.textContent = `Доступна WEB v${d.latestVersion}${sizeTxt} · текущая v${cur}`;
+    installUpdateBtn?.classList.remove('hidden');
+  } else {
+    appUpdateDesc.textContent = `WEB v${cur} · установлена последняя версия`;
+    installUpdateBtn?.classList.add('hidden');
+  }
+}
+
+async function refreshAppUpdateUI(force = false, showFeedback = false) {
+  try {
+    const res = await fetch(`/api/updater/check${force ? '?force=1' : ''}`);
+    if (!res.ok) return null;
+    const d = await res.json();
+    renderAppUpdateInfo(d);
+    if (showFeedback) {
+      if (!d.configured) showToast('Канал GitHub Releases ещё не привязан', false, true, 'check');
+      else if (d.error) showToast('Не удалось проверить обновления', true);
+      else if (d.hasUpdate) showToast(`Доступна WEB v${d.latestVersion}`, false, true, 'check');
+      else showToast(`WEB v${d.currentVersion} — актуальная версия`, false, true, 'check');
+    }
+    return d;
+  } catch {
+    if (showFeedback) showToast('Ошибка проверки обновлений', true);
+    return null;
+  }
+}
+
+checkUpdateBtn?.addEventListener('click', async () => {
+  if (checkUpdateBtn.disabled) return;
+  checkUpdateBtn.disabled = true;
+  if (appUpdateDesc) appUpdateDesc.textContent = 'Проверка релизов GitHub...';
+  try {
+    await refreshAppUpdateUI(true, true);
+  } finally {
+    checkUpdateBtn.disabled = false;
+  }
+});
+
+installUpdateBtn?.addEventListener('click', async () => {
+  if (installUpdateBtn.disabled) return;
+  installUpdateBtn.disabled = true;
+  if (checkUpdateBtn) checkUpdateBtn.disabled = true;
+  showToast('Скачиваем обновление WEB...', false, false, 'spin');
+
+  clearInterval(updatePollTimer);
+  updatePollTimer = setInterval(async () => {
+    try {
+      const r = await fetch('/api/updater/status');
+      if (!r.ok) return;
+      const st = await r.json();
+      if (st.status === 'downloading' && appUpdateDesc) {
+        appUpdateDesc.textContent = `Скачивание обновления: ${st.progressPct || 0}%...`;
+      } else if (st.status === 'launching' && appUpdateDesc) {
+        appUpdateDesc.textContent = 'Запуск установщика WEB...';
+      }
+    } catch {}
+  }, 450);
+
+  try {
+    const res = await fetch('/api/updater/install', { method: 'POST' });
+    const d = await res.json();
+    clearInterval(updatePollTimer);
+    updatePollTimer = null;
+    if (d.ok) {
+      showToast(d.message || 'Обновление запущено', false, true, 'check');
+      if (appUpdateDesc && d.message) appUpdateDesc.textContent = d.message;
+    } else {
+      showToast(d.error || 'Не удалось установить обновление', true);
+      refreshAppUpdateUI(false, false);
+    }
+  } catch (err) {
+    clearInterval(updatePollTimer);
+    updatePollTimer = null;
+    showToast(err.message || 'Ошибка установки обновления', true);
+  } finally {
+    installUpdateBtn.disabled = false;
+    if (checkUpdateBtn) checkUpdateBtn.disabled = false;
+  }
+});
+
+// Quiet background update check 7s after startup
+setTimeout(() => {
+  refreshAppUpdateUI(false, false).then(d => {
+    if (d?.configured && d.hasUpdate && d.latestVersion) {
+      showToast(`Доступно обновление WEB v${d.latestVersion} (Настройки)`, false, true, 'check');
+    }
+  });
+}, 7000);
 
 clearTempCacheBtn?.addEventListener('click', async () => {
   clearTempCacheBtn.disabled = true;

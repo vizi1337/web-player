@@ -1,5 +1,5 @@
-// WEB Player — Free Cloudflare Worker Relay with Edge Caching for Cover Art
-// Deployed at: https://web-relay.web-music-relay.workers.dev
+// WEB Player — Optional Self-Hosted Cloudflare Worker Relay with Edge Caching for Cover Art
+// Deploy your own free Cloudflare Worker if you want a personal Relay.
 
 const ALLOWED_SUFFIXES = [
   'soundcloud.com',

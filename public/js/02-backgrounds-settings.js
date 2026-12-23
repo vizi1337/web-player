@@ -1387,7 +1387,11 @@ async function refreshNetworkStatus(force = false) {
       netRelayInput.value = st.relayUrl;
     }
     const parts = [];
-    if (st.mode === 'local' && st.localProxyPort) parts.push(`127.0.0.1:${st.localProxyPort} (DoH + TLS-split)`);
+    if (st.mode === 'local' && st.localProxyPort) {
+      const strats = st.dpiStrategies && typeof st.dpiStrategies === 'object' ? Object.values(st.dpiStrategies) : [];
+      const modeTag = strats.length ? `DoH + ${strats[0]}` : 'DoH + adaptive DPI';
+      parts.push(`127.0.0.1:${st.localProxyPort} (${modeTag})`);
+    }
     else if (st.mode === 'relay') parts.push(st.relay?.ok ? `Relay ${st.relay.ms}ms` : 'Relay не настроен');
     else if (st.mode === 'direct') parts.push('Прямое соединение (Zapret / VPN)');
     if (st.soundcloud?.ok) parts.push(`SC ${st.soundcloud.ms}ms`);
