@@ -146,5 +146,5 @@ npm run build:installer  # сборка WEB-Setup-<ver>.exe и WEB-portable.zip 
 <br />
 
 <div align="center">
-  <sub><a href="https://github.com/vizi1337/web-player/releases">Releases</a> · Windows 10 / 11 · Tauri v2 + Node.js</sub>
+  <sub><a href="https://vizi1337.github.io/web-player/">Сайт</a> · <a href="https://github.com/vizi1337/web-player/releases">Releases</a> · Windows 10 / 11 · Tauri v2 + Node.js</sub>
 </div>
