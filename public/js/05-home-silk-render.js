@@ -10,6 +10,9 @@ async function loadSmartMixes() {
     const becauseShelves = (Array.isArray(data.becauseYouListened) ? data.becauseYouListened : []).filter(s => s?.tracks?.length >= 4);
     const newArtists = Array.isArray(data.newArtists) ? data.newArtists : [];
     homeSmartWrap.classList.toggle('hidden', !mixes.length && !fresh.length && !becauseShelves.length && !newArtists.length);
+    const homeSmartMixesHead = document.getElementById('homeSmartMixesHead');
+    if (homeSmartMixesHead) homeSmartMixesHead.classList.toggle('hidden', !mixes.length);
+    homeSmartMixesRow.classList.toggle('hidden', !mixes.length);
 
     homeSmartMixesRow.innerHTML = '';
     mixes.forEach(m => {

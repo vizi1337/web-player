@@ -54,7 +54,11 @@
   opacity: 1;
   transform: scale(1);
 }
-.window-shell.dock-full .flow-web-overlay { padding-bottom: 10px; }
+.window-shell.dock-full .flow-web-overlay { bottom: 66px; padding-bottom: 10px; }
+.window-shell.frame-all .flow-web-overlay { border-radius: 16px; }
+.window-shell.frame-top-left .flow-web-overlay { border-top-left-radius: 16px; }
+.window-shell.dock-full.frame-top-left .flow-web-overlay { border-bottom-left-radius: 16px; }
+.window-shell.fw-open:not(.frame-top-left):not(.frame-all) .titlebar { background: rgba(6, 6, 8, 0.56); }
 
 .fw-topbar {
   position: absolute;

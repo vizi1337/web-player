@@ -2,31 +2,38 @@
 
 <br />
 
-<img src="docs/logo.png" width="84" height="84" alt="WEB Logo" />
+<img src="docs/logo.png" width="88" height="88" alt="WEB" />
 
 <h1>WEB</h1>
 
 <p>
-  <strong>Минималистичный десктопный музыкальный плеер для Windows</strong><br />
-  SoundCloud · Spotify / Deezer · Локальные FLAC / MP3 · Паутина рекомендаций <strong>Silk</strong> · Live Lyrics<br />
-  <em>Без регистрации, без API-ключей и без VPN.</em>
+  <strong>Минималистичный музыкальный плеер для Windows.</strong><br />
+  SoundCloud · Spotify / Deezer · FLAC / MP3 · Паутина рекомендаций <strong>Silk</strong> · Live Lyrics
+</p>
+
+<p>
+  <sub>Без аккаунтов · Без API-ключей · Работает без VPN из коробки</sub>
 </p>
 
 <p>
   <a href="https://github.com/vizi1337/web-player/releases/latest">
-    <img src="https://img.shields.io/github/v/release/vizi1337/web-player?style=for-the-badge&label=RELEASE&color=18181b&labelColor=09090b" alt="Release" />
+    <img src="https://img.shields.io/github/v/release/vizi1337/web-player?style=flat-square&label=version&color=18181b&labelColor=09090b" alt="Version" />
   </a>
-  <img src="https://img.shields.io/badge/Windows-10%20%2F%2011-18181b?style=for-the-badge&labelColor=09090b" alt="Windows 10/11" />
-  <img src="https://img.shields.io/badge/Zero--VPN-Built--in%20DoH%20%2B%20DPI-18181b?style=for-the-badge&labelColor=09090b" alt="Zero-VPN" />
-  <img src="https://img.shields.io/badge/Tauri%20v2-Node.js-18181b?style=for-the-badge&labelColor=09090b" alt="Tauri v2 + Node.js" />
+  <img src="https://img.shields.io/badge/platform-Windows%2010%2F11-18181b?style=flat-square&labelColor=09090b" alt="Windows" />
+  <img src="https://img.shields.io/badge/engine-Tauri%20v2%20%2B%20Node.js-18181b?style=flat-square&labelColor=09090b" alt="Stack" />
+  <img src="https://img.shields.io/badge/network-Zero--VPN-18181b?style=flat-square&labelColor=09090b" alt="Zero-VPN" />
 </p>
 
+<br />
+
 <p>
-  <a href="https://github.com/vizi1337/web-player/releases/download/v0.3.0/WEB-Setup-0.3.0.exe"><strong>Скачать установщик (WEB-Setup-0.3.0.exe)</strong></a>
-  &nbsp;·&nbsp;
-  <a href="https://github.com/vizi1337/web-player/releases/download/v0.3.0/WEB-portable.zip">Портативная версия (ZIP)</a>
-  &nbsp;·&nbsp;
-  <a href="https://github.com/vizi1337/web-player/releases">Все релизы</a>
+  <a href="https://github.com/vizi1337/web-player/releases/download/v0.3.0/WEB-Setup-0.3.0.exe">
+    <img src="https://img.shields.io/badge/%E2%AC%87%20%D0%A1%D0%BA%D0%B0%D1%87%D0%B0%D1%82%D1%8C%20%D1%83%D1%81%D1%82%D0%B0%D0%BD%D0%BE%D0%B2%D1%89%D0%B8%D0%BA%20(Windows)-WEB--Setup--0.3.0.exe-ffffff?style=for-the-badge&labelColor=111114" alt="Download Installer" />
+  </a>
+  &nbsp;
+  <a href="https://github.com/vizi1337/web-player/releases/download/v0.3.0/WEB-portable.zip">
+    <img src="https://img.shields.io/badge/Portable%20ZIP-62.9%20MB-27272a?style=for-the-badge&labelColor=111114" alt="Download Portable ZIP" />
+  </a>
 </p>
 
 <br />
@@ -37,74 +44,92 @@
 
 <br />
 
-## Интерфейс
+## Галерея
 
 <table>
   <tr>
     <td width="50%" align="center">
-      <img src="docs/screenshots/lyrics.png" alt="Live Lyrics и виниловая дека" />
+      <img src="docs/screenshots/lyrics.png" alt="Live Lyrics + Винил" />
       <br />
-      <strong>Live Lyrics + Винил</strong> — синхронизированный текст с переводом на русский и адаптивным фоном под обложку
+      <strong>Live Lyrics + Винил</strong>
+      <br />
+      <sub>Синхронизированный текст, мгновенный перевод на русский и адаптивный фон</sub>
     </td>
     <td width="50%" align="center">
-      <img src="docs/screenshots/silk.png" alt="Интерактивная паутина Silk" />
+      <img src="docs/screenshots/silk.png" alt="Паутина рекомендаций Silk" />
       <br />
-      <strong>Silk</strong> — живая паутина рекомендаций с фильтрами настроения, языка и глубины открытий
+      <strong>Паутина рекомендаций Silk</strong>
+      <br />
+      <sub>Интерактивный граф треков с настройкой вайба, языка и глубины открытий</sub>
     </td>
   </tr>
   <tr>
     <td width="50%" align="center">
-      <img src="docs/screenshots/settings.png" alt="12 WebGL-шейдеров и кастомные фоны" />
+      <img src="docs/screenshots/settings.png" alt="12 WebGL-шейдеров и кастомные палитры" />
       <br />
-      <strong>12 WebGL-шейдеров + Свои фоны</strong> — Grainient, Dither, Aurora, CRT Warp, ASCII, фото / GIF / видео и пресеты <code>.webbg</code>
+      <strong>12 живых WebGL-шейдеров</strong>
+      <br />
+      <sub>Aurora, Dither, Grainient, CRT Warp, ASCII, свои фото / GIF / видео и пресеты <code>.webbg</code></sub>
     </td>
     <td width="50%" align="center">
-      <img src="docs/screenshots/milk.png" alt="Светлая молочная тема Milk" />
+      <img src="docs/screenshots/milk.png" alt="Светлая тема Milk" />
       <br />
-      <strong>3 темы оформления</strong> — <code>Dark</code>, <code>Milk</code> и <code>Light</code>, гибкая настройка рамок, дока и атмосферы (снег / дождь)
+      <strong>Темы Dark · Milk · Light</strong>
+      <br />
+      <sub>Гибкая рамка окна, стили нижней панели, кастомный HSV-редактор и атмосфера (снег / дождь)</sub>
     </td>
   </tr>
 </table>
 
 <br />
 
-## Установка
+## Почему WEB
 
-| Вариант | Файл | Особенности |
-|---|---|---|
-| **Установщик (рекомендуется)** | [`WEB-Setup-0.3.0.exe`](https://github.com/vizi1337/web-player/releases/download/v0.3.0/WEB-Setup-0.3.0.exe) | Ставится в `%LOCALAPPDATA%\Programs\WEB` без прав администратора, создаёт ярлыки в Пуск и на Рабочем столе. При обновлении сохраняет всю библиотеку (`data\`). |
-| **Портативная сборка** | [`WEB-portable.zip`](https://github.com/vizi1337/web-player/releases/download/v0.3.0/WEB-portable.zip) | Распакуй в любую папку и запусти `WEB.exe`. `node.exe` и `yt-dlp.exe` уже встроены в `bin\`. |
-
-> Встроенное **автообновление** проверяет новые релизы на GitHub и позволяет установить обновление в один клик прямо из **Настройки → Обновление WEB**.
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <strong>Работает без VPN из коробки</strong><br />
+      Встроенный локальный прокси с прямым IPv4 DoH (<code>1.1.1.1</code> / <code>8.8.8.8</code> / <code>94.140.14.14</code>) и адаптивной фрагментацией пакетов без драйверов и прав администратора. При желании в Настройках доступен Прямой режим, Proxy или свой Cloudflare Worker.
+    </td>
+    <td width="50%" valign="top">
+      <strong>Всё в одном окне</strong><br />
+      Единый поиск по SoundCloud и каталогу Spotify / Deezer, карточки артистов и альбомов, импорт плейлистов по ссылке, локальные папки <code>FLAC / MP3 / WAV / M4A</code> и офлайн-сохранение треков.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <strong>Умные рекомендации Silk</strong><br />
+      Строит граф схожести по твоим лайкам, тегам, BPM и радио по любому треку. Три режима (<em>Знакомое / Баланс / Открытия</em>), персональные полки на Главной и чёрный список артистов и треков.
+    </td>
+    <td width="50%" valign="top">
+      <strong>Dual-Deck аудиостудия</strong><br />
+      Плавный Gapless и Crossfade, 8-полосный эквалайзер, компрессор громкости, скорость <code>0.75x–1.25x</code>, студийный реверб, Crossfeed для наушников, A–B петля, обрезка интро/аутро и игровой <strong>Auto-Duck (WASAPI)</strong> под Discord.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <strong>Живой визуал и Live Lyrics</strong><br />
+      12 WebGL-фонов под цвета обложки или свою палитру, поддержка кастомных фото / GIF / видео, синхронизированные тексты песен (LRCLIB / Musixmatch / NetEase) с переводом и Discord Rich Presence.
+    </td>
+    <td width="50%" valign="top">
+      <strong>Локальность и автообновление</strong><br />
+      Никакой регистрации и телеметрии — вся медиатека, плейлисты и обложки лежат у тебя в <code>data\</code>. Новые версии устанавливаются в один клик прямо из <strong>Настройки → Обновление WEB</strong>.
+    </td>
+  </tr>
+</table>
 
 <br />
 
-## Ключевые возможности
+## Быстрый старт
 
-### Работа без VPN и API-ключей из коробки
-- **Локальный Zero-VPN движок** (`mode: local` по умолчанию): прямой IPv4 DoH (Cloudflare `1.1.1.1`, Google `8.8.8.8`, AdGuard `94.140.14.14`) с параллельной гонкой + адаптивная userland-фрагментация (`tcp-chunks`, `tcp-1byte`, `tlsrec-*`) без драйверов и прав администратора.
-- **Автоматический подбор источников**: если провайдер режет YouTube, плеер без задержек переключается на прямые полные HLS-потоки SoundCloud и резервный CDN обложек.
-- **Гибкие режимы сети**: в **Настройки → Сеть** можно в любой момент переключиться на **Локальный**, **Прямой** (для Zapret / VPN), внешний **HTTP/SOCKS5 Proxy** или собственный **Cloudflare Worker Relay** (`worker/relay.js`).
-
-### Каталог и рекомендации Silk
-- **Единый поиск** по SoundCloud и каталогу Spotify / Deezer, карточки артистов и альбомов, импорт плейлистов по ссылке, локальные папки **FLAC / MP3 / WAV / M4A** и офлайн-сохранение треков.
-- **Silk v4**: граф рекомендаций на основе лайков, ко-встречаемости, BPM/тегов и радио по любому треку; режимы *Знакомое / Баланс / Открытия*, умные миксы на Главной, чёрный список артистов и треков.
-
-### Аудиостудия (Dual-Deck)
-- **Gapless и Crossfade** между треками с предзагрузкой в RAM.
-- **8-полосный эквалайзер** с пресетами, выравнивание громкости, плавная скорость `0.75x–1.25x` (Slowed / Sped-up), студийный реверб, бинауральный Crossfeed, персональный Gain трека, **A–B петля и обрезка интро/аутро**.
-- **Игровой Auto-Duck (WASAPI)**: мягко приглушает музыку, когда кто-то говорит в Discord.
-
-### Визуал и интеграции
-- **12 WebGL-фонов** с адаптацией палитры под обложку или ручным HSV-редактором + загрузка своих картинок, GIF и видео с экспортом/импортом пресетов `.webbg` и атмосферой (снег / дождь).
-- **Live Lyrics**: синхронизированные тексты песен (LRCLIB / Musixmatch / NetEase) + мгновенный перевод на русский.
-- **Discord Rich Presence**: отображение текущего трека, обложки и таймера прямо в профиле Discord.
+1. Скачай **[`WEB-Setup-0.3.0.exe`](https://github.com/vizi1337/web-player/releases/download/v0.3.0/WEB-Setup-0.3.0.exe)** и запусти — плеер установится в `%LOCALAPPDATA%\Programs\WEB` без прав администратора, создаст ярлыки и сохранит твою библиотеку при будущих обновлениях.
+2. Или скачай **[`WEB-portable.zip`](https://github.com/vizi1337/web-player/releases/download/v0.3.0/WEB-portable.zip)**, распакуй в любую папку и запусти `WEB.exe` — `node.exe` и `yt-dlp.exe` уже внутри.
 
 <br />
 
 ## Горячие клавиши
 
-| Комбинация | Действие |
+| Клавиши | Действие |
 |---|---|
 | `Space` | Плей / пауза |
 | `←` / `→` | Перемотка `±5 сек` |
@@ -119,10 +144,10 @@
 
 <br />
 
-Встроенный локальный режим работает без внешних серверов. Если хочешь дополнительно поднять свой бесплатный ретранслятор:
+По умолчанию WEB работает полностью локально без внешних серверов. Если хочешь поднять собственный бесплатный ретранслятор:
 
 1. Создай Worker в Cloudflare и вставь код из [`worker/relay.js`](worker/relay.js).
-2. Укажи URL воркера в **Настройки → Сеть → Relay** (или положи ссылку в локальный файл `relay.txt` рядом с `WEB.exe`).
+2. Укажи URL воркера в **Настройки → Сеть → Relay** (или положи его в локальный файл `relay.txt` рядом с `WEB.exe`).
 
 </details>
 
@@ -132,22 +157,22 @@
 <br />
 
 ```powershell
-# 1. Установка зависимостей
+# Установка зависимостей
 npm install
 
-# 2. Запуск веб-бэкенда локально (http://127.0.0.1:3000)
+# Запуск локального бэкенда (http://127.0.0.1:3000)
 npm run web
 
-# 3. Прогон smoke-тестов
+# Проверка тестами
 npm test
 
-# 4. Сборка релизной Tauri-оболочки
+# Сборка Tauri-оболочки
 cd src-tauri
 cargo build --release
 copy target\release\web-player.exe ..\WEB.exe
 cd ..
 
-# 5. Сборка установщика WEB-Setup-<ver>.exe и WEB-portable.zip в dist\
+# Сборка установщика WEB-Setup-<ver>.exe и WEB-portable.zip в dist\
 npm run build:installer
 ```
 
@@ -155,8 +180,6 @@ npm run build:installer
 
 <br />
 
----
-
 <div align="center">
-  <sub>Все лайки, плейлисты, настройки, обложки и офлайн-треки хранятся только локально в папке <code>data\</code>. Никакой телеметрии и аккаунтов.</sub>
+  <sub>Сделано с вниманием к деталям · <a href="https://github.com/vizi1337/web-player/releases">Releases</a></sub>
 </div>

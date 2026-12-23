@@ -620,6 +620,32 @@ html[data-theme="milk"] .icon-btn,
 html[data-theme="light"] .icon-btn {
   color: var(--muted);
 }
+html[data-theme="milk"] .player-dock .icon-btn,
+html[data-theme="light"] .player-dock .icon-btn,
+html[data-theme="milk"] .player-dock .like-btn:not(.liked),
+html[data-theme="light"] .player-dock .like-btn:not(.liked) {
+  color: rgba(24, 21, 18, 0.68);
+}
+html[data-theme="milk"] .player-dock .icon-btn:hover,
+html[data-theme="light"] .player-dock .icon-btn:hover {
+  color: var(--text-strong);
+  background: var(--surface-hover);
+}
+html[data-theme="milk"] .player-dock .dock-play,
+html[data-theme="light"] .player-dock .dock-play {
+  background: var(--btn-inv-bg);
+  color: var(--btn-inv-fg);
+  box-shadow: 0 4px 14px rgba(24, 20, 14, 0.18);
+}
+html[data-theme="milk"] .player-dock .dock-play:hover,
+html[data-theme="light"] .player-dock .dock-play:hover {
+  box-shadow: 0 6px 20px rgba(24, 20, 14, 0.28);
+}
+html[data-theme="milk"] .player-dock .play-spinner,
+html[data-theme="light"] .player-dock .play-spinner {
+  border-color: rgba(250, 247, 240, 0.28);
+  border-top-color: var(--btn-inv-fg);
+}
 html[data-theme="milk"] .icon-btn:hover,
 html[data-theme="light"] .icon-btn:hover {
   color: var(--text-strong);
@@ -811,8 +837,10 @@ html[data-theme="milk"] .window-shell.bg-dark-canvas .row-ban,
 html[data-theme="light"] .window-shell.bg-dark-canvas .row-ban,
 html[data-theme="milk"] .window-shell.bg-dark-canvas .row-silk,
 html[data-theme="light"] .window-shell.bg-dark-canvas .row-silk,
-html[data-theme="milk"] .window-shell.bg-dark-canvas .like-btn:not(.liked),
-html[data-theme="light"] .window-shell.bg-dark-canvas .like-btn:not(.liked) {
+html[data-theme="milk"] .window-shell.bg-dark-canvas .viewport .like-btn:not(.liked),
+html[data-theme="light"] .window-shell.bg-dark-canvas .viewport .like-btn:not(.liked),
+html[data-theme="milk"] .window-shell.bg-dark-canvas .now-playing .like-btn:not(.liked),
+html[data-theme="light"] .window-shell.bg-dark-canvas .now-playing .like-btn:not(.liked) {
   color: rgba(255, 255, 255, 0.68);
 }
 html[data-theme="milk"] .window-shell.bg-dark-canvas .glass-surface,

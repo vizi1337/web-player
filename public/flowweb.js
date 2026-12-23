@@ -359,17 +359,27 @@
             ...UPCOMING_SLOTS.slice(3)
           ];
 
-      for (let i = 0; i < Math.min(maxUpcoming, slotPool.length); i++) {
-        const offset = i + 1;
+      const seenIds = new Set([centerTrack.id].filter(Boolean));
+      const seenKeys = new Set([`${(centerTrack.artist || '').toLowerCase()}::${(centerTrack.title || '').toLowerCase()}`]);
+      let placedUpcoming = 0;
+
+      for (let offset = 1; this.currentIndex + offset < this.queue.length && placedUpcoming < Math.min(maxUpcoming, slotPool.length); offset++) {
         const qIdx = this.currentIndex + offset;
-        if (qIdx >= this.queue.length) break;
-        const slot = slotPool[i];
+        const cand = this.queue[qIdx];
+        if (!cand) continue;
+        const key = `${(cand.artist || '').toLowerCase()}::${(cand.title || '').toLowerCase()}`;
+        if ((cand.id && seenIds.has(cand.id)) || seenKeys.has(key)) continue;
+        if (cand.id) seenIds.add(cand.id);
+        seenKeys.add(key);
+
+        const slot = slotPool[placedUpcoming];
+        placedUpcoming += 1;
         // Skip outer ring 3 nodes on narrow windows so nothing ever gets cramped
         if (!isWide && slot.ringIdx >= 3) continue;
         activePlacements.push({
           ...slot,
           offset,
-          label: offset === 1 ? 'Следующий' : `+${offset}`
+          label: placedUpcoming === 1 ? 'Следующий' : `+${placedUpcoming}`
         });
       }
 
