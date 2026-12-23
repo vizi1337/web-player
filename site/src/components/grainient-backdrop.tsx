@@ -81,25 +81,25 @@ void main() {
   darkCol = mix(darkCol, dOxblood, emberMask * 0.92 * (0.5 + cornerGlow * 0.85));
   darkCol += dEmber * pow(emberMask, 2.0) * (0.24 + cornerGlow * 0.44);
 
-  // Light palette: Warm Sandstone Paper + Apricot Linen + Soft Slate Mist + Warm Clay
-  vec3 lBase = vec3(0.961, 0.945, 0.910);     // #F5F1E8
-  vec3 lMist = vec3(0.827, 0.875, 0.871);     // #D3DFDE
-  vec3 lLinen = vec3(0.949, 0.855, 0.776);    // #F2DAC6
-  vec3 lClay = vec3(0.867, 0.565, 0.435);     // #DD906F
+  // Light palette: Warm Gallery Paper + Expressive Slate-Sage Mist + Sunlit Apricot & Terracotta Silk
+  vec3 lBase = vec3(0.961, 0.945, 0.910);     // #F5F1E8 exact match with CSS --background
+  vec3 lMist = vec3(0.678, 0.788, 0.808);     // #ADC9CE
+  vec3 lLinen = vec3(0.933, 0.776, 0.659);    // #EEC6A8
+  vec3 lClay = vec3(0.835, 0.451, 0.286);     // #D57349
 
-  vec3 lightCol = mix(lBase, lMist, ridge * 0.72 * (0.45 + leftPool * 0.75));
-  lightCol = mix(lightCol, lLinen, emberMask * 0.88 * (0.5 + cornerGlow * 0.75));
-  lightCol = mix(lightCol, lClay, pow(emberMask, 2.1) * (0.16 + cornerGlow * 0.28));
+  vec3 lightCol = mix(lBase, lMist, ridge * 0.78 * (0.42 + leftPool * 0.88));
+  lightCol = mix(lightCol, lLinen, emberMask * 0.90 * (0.48 + cornerGlow * 0.88));
+  lightCol = mix(lightCol, lClay, pow(emberMask, 1.9) * (0.22 + cornerGlow * 0.42));
 
   vec3 col = mix(lightCol, darkCol, u_dark);
 
-  // Seamless fade into solid base color along bottom edge
-  float bottomFade = smoothstep(0.0, 0.26, uv.y);
+  // Seamless fade into exact solid base color along bottom edge (zero visible seam)
+  float bottomFade = smoothstep(0.0, 0.34, uv.y);
   col = mix(mix(lBase, dBase, u_dark), col, bottomFade);
 
-  // Fine organic film grain (stops banding, gives matte studio texture)
-  float grain = (hash(gl_FragCoord.xy + fract(u_time * 13.7)) - 0.5) * mix(0.022, 0.036, u_dark);
-  col += grain;
+  // Fine organic film grain faded smoothly at the seam so canvas blends invisibly into next section
+  float grain = (hash(gl_FragCoord.xy + fract(u_time * 13.7)) - 0.5) * mix(0.030, 0.034, u_dark);
+  col += grain * bottomFade;
 
   gl_FragColor = vec4(col, 1.0);
 }

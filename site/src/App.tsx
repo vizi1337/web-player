@@ -1,9 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
+  ArrowUp,
   ArrowUpRight,
-  Check,
-  Copy,
   Disc3,
   Download,
   Home,
@@ -30,7 +29,6 @@ interface ReleaseMeta {
   setupSize: string;
   zipUrl: string;
   zipSize: string;
-  sha256: string;
 }
 
 const DEFAULT_RELEASE: ReleaseMeta = {
@@ -39,8 +37,7 @@ const DEFAULT_RELEASE: ReleaseMeta = {
   setupUrl: `https://github.com/${REPO}/releases/download/v0.3.0/WEB-Setup-0.3.0.exe`,
   setupSize: '47.9 МБ',
   zipUrl: `https://github.com/${REPO}/releases/download/v0.3.0/WEB-portable.zip`,
-  zipSize: '62.9 МБ',
-  sha256: 'DF73E8FFE17C7D78EE7CBC6AAB3ED52750D6FFC6C568D58DF214AF4CA21BAF09'
+  zipSize: '62.9 МБ'
 };
 
 interface ScreenItem {
@@ -59,8 +56,10 @@ const SCREENS: ScreenItem[] = [
     label: 'Главная',
     caption: 'Персональные полки, живой фон под обложку и чистая рамка окна',
     src: './assets/screenshots/home.png',
-    auraDark: 'radial-gradient(ellipse 68% 60% at 50% 48%, rgba(44, 128, 168, 0.34), rgba(18, 42, 62, 0.12) 55%, transparent 78%)',
-    auraLight: 'radial-gradient(ellipse 68% 60% at 50% 48%, rgba(62, 132, 164, 0.18), transparent 76%)',
+    auraDark:
+      'radial-gradient(ellipse 68% 60% at 50% 48%, rgba(44, 128, 168, 0.34), rgba(18, 42, 62, 0.12) 55%, transparent 78%)',
+    auraLight:
+      'radial-gradient(ellipse 72% 62% at 50% 48%, rgba(56, 134, 168, 0.30), rgba(110, 168, 192, 0.14) 55%, transparent 78%)',
     icon: <Home className="h-4 w-4" />
   },
   {
@@ -68,8 +67,10 @@ const SCREENS: ScreenItem[] = [
     label: 'Тексты',
     caption: 'Синхронные строки с переводом и виниловый режим в один клик',
     src: './assets/screenshots/lyrics.png',
-    auraDark: 'radial-gradient(ellipse 68% 60% at 50% 48%, rgba(138, 86, 118, 0.30), rgba(54, 28, 44, 0.12) 55%, transparent 78%)',
-    auraLight: 'radial-gradient(ellipse 68% 60% at 50% 48%, rgba(164, 108, 134, 0.17), transparent 76%)',
+    auraDark:
+      'radial-gradient(ellipse 68% 60% at 50% 48%, rgba(138, 86, 118, 0.30), rgba(54, 28, 44, 0.12) 55%, transparent 78%)',
+    auraLight:
+      'radial-gradient(ellipse 72% 62% at 50% 48%, rgba(164, 96, 132, 0.28), rgba(196, 146, 168, 0.12) 55%, transparent 78%)',
     icon: <Disc3 className="h-4 w-4" />
   },
   {
@@ -77,8 +78,10 @@ const SCREENS: ScreenItem[] = [
     label: 'Паутина Silk',
     caption: 'Интерактивный граф рекомендаций с фильтрами настроения и языка',
     src: './assets/screenshots/silk.png',
-    auraDark: 'radial-gradient(ellipse 68% 60% at 50% 48%, rgba(76, 84, 178, 0.34), rgba(28, 30, 82, 0.14) 55%, transparent 78%)',
-    auraLight: 'radial-gradient(ellipse 68% 60% at 50% 48%, rgba(92, 98, 176, 0.18), transparent 76%)',
+    auraDark:
+      'radial-gradient(ellipse 68% 60% at 50% 48%, rgba(76, 84, 178, 0.34), rgba(28, 30, 82, 0.14) 55%, transparent 78%)',
+    auraLight:
+      'radial-gradient(ellipse 72% 62% at 50% 48%, rgba(88, 96, 184, 0.28), rgba(132, 138, 206, 0.12) 55%, transparent 78%)',
     icon: <Network className="h-4 w-4" />
   },
   {
@@ -86,8 +89,10 @@ const SCREENS: ScreenItem[] = [
     label: 'Настройки',
     caption: 'Темы, шейдеры, встроенный Zero-VPN прокси и обновления в один клик',
     src: './assets/screenshots/settings.png',
-    auraDark: 'radial-gradient(ellipse 68% 60% at 50% 48%, rgba(206, 102, 58, 0.30), rgba(84, 38, 22, 0.12) 55%, transparent 78%)',
-    auraLight: 'radial-gradient(ellipse 68% 60% at 50% 48%, rgba(206, 102, 58, 0.18), transparent 76%)',
+    auraDark:
+      'radial-gradient(ellipse 68% 60% at 50% 48%, rgba(206, 102, 58, 0.30), rgba(84, 38, 22, 0.12) 55%, transparent 78%)',
+    auraLight:
+      'radial-gradient(ellipse 72% 62% at 50% 48%, rgba(212, 108, 62, 0.28), rgba(232, 162, 126, 0.14) 55%, transparent 78%)',
     icon: <Layers className="h-4 w-4" />
   },
   {
@@ -95,32 +100,79 @@ const SCREENS: ScreenItem[] = [
     label: 'Молочная',
     caption: 'Мягкая дневная палитра с тёплой бумажной рамкой и контрастным доком',
     src: './assets/screenshots/milk.png',
-    auraDark: 'radial-gradient(ellipse 68% 60% at 50% 48%, rgba(214, 184, 142, 0.24), rgba(112, 88, 62, 0.10) 55%, transparent 78%)',
-    auraLight: 'radial-gradient(ellipse 68% 60% at 50% 48%, rgba(196, 156, 114, 0.22), transparent 76%)',
+    auraDark:
+      'radial-gradient(ellipse 68% 60% at 50% 48%, rgba(214, 184, 142, 0.24), rgba(112, 88, 62, 0.10) 55%, transparent 78%)',
+    auraLight:
+      'radial-gradient(ellipse 72% 62% at 50% 48%, rgba(204, 150, 98, 0.32), rgba(228, 192, 152, 0.14) 55%, transparent 78%)',
     icon: <Palette className="h-4 w-4" />
   }
 ];
 
-const PRINCIPLES = [
+interface FeatureItem {
+  id: string;
+  title: string;
+  short: string;
+  detail: string;
+  previewSrc: string;
+  previewPos: string;
+  previewZoom: number;
+  tag: string;
+  glowDark: string;
+  glowLight: string;
+}
+
+const FEATURES: FeatureItem[] = [
   {
     id: 'novpn',
     title: 'Без VPN',
-    detail: 'Встроенный IPv4 DoH и TCP-фрагментация открывают SoundCloud, Spotify, Deezer и тексты напрямую — без драйверов и чужих серверов.'
+    short: 'DoH и TCP-фрагментация внутри',
+    detail:
+      'Встроенный локальный прокси открывает SoundCloud, Spotify, Deezer и тексты напрямую — без драйверов, прав администратора и сторонних серверов.',
+    previewSrc: './assets/screenshots/settings.png',
+    previewPos: '50% 42%',
+    previewZoom: 1.06,
+    tag: 'IPv4 DoH · TCP-split',
+    glowDark: 'radial-gradient(circle at 65% 45%, rgba(217, 107, 67, 0.26), transparent 68%)',
+    glowLight: 'radial-gradient(circle at 65% 45%, rgba(212, 108, 62, 0.28), transparent 68%)'
   },
   {
     id: 'silk',
     title: 'Паутина Silk',
-    detail: 'Живой граф рекомендаций, который подстраивается под твой вкус, настроение и язык. Ненужных артистов легко убрать в чёрный список.'
+    short: 'Живой граф рекомендаций',
+    detail:
+      'Подстраивается под твой вкус, настроение и язык. Любого артиста или трек можно убрать в чёрный список в один клик.',
+    previewSrc: './assets/screenshots/silk.png',
+    previewPos: '50% 44%',
+    previewZoom: 1.12,
+    tag: 'Знакомое · Баланс · Открытия',
+    glowDark: 'radial-gradient(circle at 50% 50%, rgba(86, 94, 196, 0.30), transparent 68%)',
+    glowLight: 'radial-gradient(circle at 50% 50%, rgba(92, 100, 196, 0.26), transparent 68%)'
   },
   {
     id: 'lyrics',
     title: 'Живые тексты',
-    detail: 'Синхронные строки с мгновенным переводом, минималистичный винил и режим чистого фокуса без лишних панелей.'
+    short: 'Синхронные строки и винил',
+    detail:
+      'Таймкоды под текущий бит, мгновенный перевод, минималистичная пластинка и режим фокуса, убирающий лишний интерфейс.',
+    previewSrc: './assets/screenshots/lyrics.png',
+    previewPos: '50% 48%',
+    previewZoom: 1.05,
+    tag: 'Live Lyrics · Винил',
+    glowDark: 'radial-gradient(circle at 55% 45%, rgba(154, 96, 132, 0.28), transparent 68%)',
+    glowLight: 'radial-gradient(circle at 55% 45%, rgba(168, 102, 138, 0.26), transparent 68%)'
   },
   {
     id: 'audio',
     title: 'Чистый звук',
-    detail: 'Две деки Gapless и Crossfade, 8-полосный EQ, приглушение музыки в Discord (Auto-Duck) и локальные FLAC прямо с диска.'
+    short: 'Gapless, EQ и локальные FLAC',
+    detail:
+      'Две независимые деки для бесшовных переходов, 8-полосный эквалайзер, приглушение музыки в Discord (Auto-Duck) и воспроизведение папок с диска.',
+    previewSrc: './assets/screenshots/home.png',
+    previewPos: '50% 82%',
+    previewZoom: 1.04,
+    tag: 'Dual-Deck · Auto-Duck · FLAC',
+    glowDark: 'radial-gradient(circle at 48% 55%, rgba(44, 134, 174, 0.28), transparent 68%)',
+    glowLight: 'radial-gradient(circle at 48% 55%, rgba(56, 138, 174, 0.28), transparent 68%)'
   }
 ];
 
@@ -161,8 +213,7 @@ export default function App() {
   const [scrolled, setScrolled] = useState(false);
   const [release, setRelease] = useState<ReleaseMeta>(DEFAULT_RELEASE);
   const [activeScreenId, setActiveScreenId] = useState('home');
-  const [activePrinciple, setActivePrinciple] = useState<string>('novpn');
-  const [copiedSha, setCopiedSha] = useState(false);
+  const [activeFeatureId, setActiveFeatureId] = useState<string>('novpn');
 
   const heroRef = useRef<HTMLElement>(null);
   const touchStartX = useRef(0);
@@ -199,15 +250,13 @@ export default function App() {
         const zip = rel.assets.find((a: { name?: string }) =>
           /WEB-portable.*\.zip$/i.test(a.name || '')
         );
-        const shaMatch = String(rel.body || '').match(/\b[A-Fa-f0-9]{64}\b/);
         setRelease((prev) => ({
           tag: rel.tag_name || prev.tag,
           setupName: setup?.name || prev.setupName,
           setupUrl: setup?.browser_download_url || prev.setupUrl,
           setupSize: setup?.size ? formatMB(setup.size) : prev.setupSize,
           zipUrl: zip?.browser_download_url || prev.zipUrl,
-          zipSize: zip?.size ? formatMB(zip.size) : prev.zipSize,
-          sha256: shaMatch ? shaMatch[0].toUpperCase() : prev.sha256
+          zipSize: zip?.size ? formatMB(zip.size) : prev.zipSize
         }));
       })
       .catch(() => {});
@@ -221,6 +270,11 @@ export default function App() {
     [activeScreenId]
   );
 
+  const activeFeature = useMemo(
+    () => FEATURES.find((f) => f.id === activeFeatureId) || FEATURES[0],
+    [activeFeatureId]
+  );
+
   const dockItems = useMemo(
     () => SCREENS.map((s) => ({ id: s.id, label: s.label, icon: s.icon })),
     []
@@ -230,25 +284,6 @@ export default function App() {
     const idx = SCREENS.findIndex((s) => s.id === activeScreenId);
     const next = (idx + delta + SCREENS.length) % SCREENS.length;
     setActiveScreenId(SCREENS[next].id);
-  };
-
-  const copySha = async () => {
-    try {
-      await navigator.clipboard.writeText(release.sha256);
-    } catch {
-      const ta = document.createElement('textarea');
-      ta.value = release.sha256;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      try {
-        document.execCommand('copy');
-      } catch {}
-      ta.remove();
-    }
-    setCopiedSha(true);
-    window.setTimeout(() => setCopiedSha(false), 1800);
   };
 
   return (
@@ -306,7 +341,7 @@ export default function App() {
       </header>
 
       <main id="top">
-        {/* HERO — Liquid Grainient Atmosphere + Living Corner Spider-Web + Editorial Typography */}
+        {/* HERO — Liquid Grainient Atmosphere + Sculptural Corner Spider-Web + Editorial Typography */}
         <section
           ref={heroRef}
           className="relative flex min-h-[70vh] items-center overflow-hidden pt-28 pb-12 sm:min-h-[74vh] sm:pt-32 sm:pb-16"
@@ -333,7 +368,7 @@ export default function App() {
               transition={{ delay: 0.22, duration: 0.8, ease: [0.19, 1, 0.22, 1] }}
               className="mt-8 flex flex-col gap-6 sm:mt-10 md:flex-row md:items-end md:justify-between"
             >
-              <p className="max-w-md text-[16px] leading-[1.65] text-foreground/72">
+              <p className="max-w-md text-[16px] leading-[1.65] text-foreground/75">
                 SoundCloud, каталог Spotify и Deezer, локальные FLAC и паутина рекомендаций{' '}
                 <span className="text-foreground font-medium">Silk</span> в одном минималистичном
                 окне для Windows. Работает без VPN.
@@ -348,7 +383,7 @@ export default function App() {
                 </Button>
                 <a
                   href={release.zipUrl}
-                  className="inline-flex items-center gap-2 border-b border-border-strong pb-1 text-[13.5px] text-foreground/75 transition-colors hover:border-foreground hover:text-foreground"
+                  className="inline-flex items-center gap-2 border-b border-border-strong pb-1 text-[13.5px] text-foreground/78 transition-colors hover:border-foreground hover:text-foreground"
                 >
                   <span>Portable ZIP</span>
                   <span className="font-mono text-[12px] text-muted-foreground">{release.tag}</span>
@@ -374,7 +409,7 @@ export default function App() {
           <div className="relative z-10 mx-auto max-w-6xl px-6 sm:px-10">
             <ContainerScroll>
               <div
-                className="overflow-hidden rounded-2xl bg-[#070606] shadow-[0_40px_110px_rgba(0,0,0,0.48)] ring-1 ring-white/10"
+                className="overflow-hidden rounded-2xl bg-[#070606] shadow-[0_36px_100px_rgba(0,0,0,0.28)] dark:shadow-[0_40px_110px_rgba(0,0,0,0.52)] ring-1 ring-black/10 dark:ring-white/10"
                 onTouchStart={(e) => {
                   touchStartX.current = e.touches[0]?.clientX || 0;
                 }}
@@ -384,15 +419,15 @@ export default function App() {
                 }}
               >
                 <div className="relative aspect-[1360/840] w-full overflow-hidden bg-[#070606]">
-                  <AnimatePresence mode="wait">
+                  <AnimatePresence initial={false}>
                     <motion.img
                       key={activeScreen.id}
                       src={activeScreen.src}
                       alt={`WEB — ${activeScreen.label}`}
                       initial={{ opacity: 0, scale: 1.015 }}
                       animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0, scale: 0.992 }}
-                      transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
+                      exit={{ opacity: 0 }}
+                      transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
                       className="absolute inset-0 h-full w-full object-cover"
                     />
                   </AnimatePresence>
@@ -424,10 +459,10 @@ export default function App() {
           </div>
         </section>
 
-        {/* EDITORIAL INDEX — Pure Minimalist Typography, Zero Cards, Zero Diagrams */}
-        <section id="features" className="py-20 sm:py-32">
+        {/* INTERACTIVE EDITORIAL FEATURES — Split Typography + Live App Preview Stage */}
+        <section id="features" className="relative py-20 sm:py-28">
           <div className="mx-auto max-w-6xl px-6 sm:px-10">
-            <div className="mb-14 max-w-xl">
+            <div className="mb-12 max-w-xl">
               <h2 className="text-[clamp(32px,4.4vw,54px)] font-medium leading-[1.02] tracking-[-0.04em]">
                 Всё, что нужно{' '}
                 <span className="font-editorial font-normal text-[1.12em] text-accent">
@@ -436,56 +471,124 @@ export default function App() {
               </h2>
             </div>
 
-            <div className="border-t border-border">
-              {PRINCIPLES.map((item) => {
-                const isHot = activePrinciple === item.id;
-                return (
-                  <div
-                    key={item.id}
-                    onMouseEnter={() => setActivePrinciple(item.id)}
-                    onClick={() => setActivePrinciple(item.id)}
-                    className="group relative grid grid-cols-1 gap-3 border-b border-border py-8 transition-colors sm:grid-cols-12 sm:items-baseline sm:gap-8 sm:py-10 cursor-default"
-                  >
-                    {isHot && (
-                      <motion.span
-                        layoutId="principleEmberBar"
-                        transition={{ type: 'spring', stiffness: 320, damping: 32 }}
-                        className="pointer-events-none absolute top-0 left-0 h-[1.5px] w-24 bg-accent"
-                      />
-                    )}
-                    <div className="sm:col-span-4 flex items-center gap-3">
-                      <span
-                        className={cn(
-                          'h-1.5 w-1.5 rounded-full transition-colors duration-300',
-                          isHot ? 'bg-accent' : 'bg-border-strong'
-                        )}
-                      />
-                      <h3
-                        className={cn(
-                          'text-[22px] sm:text-[26px] font-medium tracking-[-0.03em] transition-colors duration-300',
-                          isHot ? 'text-foreground' : 'text-foreground/65 group-hover:text-foreground'
-                        )}
-                      >
-                        {item.title}
-                      </h3>
-                    </div>
-                    <p
-                      className={cn(
-                        'sm:col-span-8 max-w-xl text-[15.5px] leading-[1.68] transition-colors duration-300',
-                        isHot ? 'text-foreground/82' : 'text-muted-foreground'
-                      )}
+            <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
+              {/* Left: Interactive Minimalist Accordion List */}
+              <div className="lg:col-span-5 border-t border-border">
+                {FEATURES.map((item) => {
+                  const isHot = activeFeatureId === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onMouseEnter={() => setActiveFeatureId(item.id)}
+                      onClick={() => setActiveFeatureId(item.id)}
+                      className="group relative block w-full border-b border-border py-6 text-left transition-colors cursor-pointer"
                     >
-                      {item.detail}
-                    </p>
+                      {isHot && (
+                        <motion.span
+                          layoutId="featureEmberLine"
+                          transition={{ type: 'spring', stiffness: 360, damping: 32 }}
+                          className="pointer-events-none absolute top-0 left-0 h-[1.5px] w-full bg-accent"
+                        />
+                      )}
+
+                      <div className="flex items-baseline justify-between gap-4">
+                        <h3
+                          className={cn(
+                            'text-[22px] sm:text-[24px] font-medium tracking-[-0.03em] transition-colors duration-300',
+                            isHot
+                              ? 'text-foreground'
+                              : 'text-foreground/55 group-hover:text-foreground/85'
+                          )}
+                        >
+                          {item.title}
+                        </h3>
+                        <span
+                          className={cn(
+                            'text-[12.5px] transition-colors duration-300 shrink-0',
+                            isHot ? 'text-accent' : 'text-muted-foreground/70'
+                          )}
+                        >
+                          {item.short}
+                        </span>
+                      </div>
+
+                      <AnimatePresence initial={false}>
+                        {isHot && (
+                          <motion.div
+                            key={`${item.id}-body`}
+                            initial={{ height: 0, opacity: 0 }}
+                            animate={{ height: 'auto', opacity: 1 }}
+                            exit={{ height: 0, opacity: 0 }}
+                            transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+                            className="overflow-hidden"
+                          >
+                            <p className="pt-3 text-[14.5px] leading-[1.65] text-muted-foreground">
+                              {item.detail}
+                            </p>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Right: Live Framed App Preview with Reactive Ambient Glow */}
+              <div className="relative lg:col-span-7">
+                <motion.div
+                  key={`${activeFeature.id}-glow-${isDark ? 'd' : 'l'}`}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ duration: 0.65 }}
+                  className="pointer-events-none absolute -inset-8 rounded-[36px]"
+                  style={{
+                    background: isDark ? activeFeature.glowDark : activeFeature.glowLight
+                  }}
+                  aria-hidden="true"
+                />
+
+                <div className="relative overflow-hidden rounded-2xl bg-[#070606] shadow-[0_30px_80px_rgba(0,0,0,0.22)] dark:shadow-[0_32px_90px_rgba(0,0,0,0.5)] ring-1 ring-black/10 dark:ring-white/10">
+                  <div className="relative aspect-[16/10] w-full overflow-hidden">
+                    <AnimatePresence initial={false}>
+                      <motion.img
+                        key={activeFeature.id}
+                        src={activeFeature.previewSrc}
+                        alt={`WEB — ${activeFeature.title}`}
+                        initial={{ opacity: 0, scale: activeFeature.previewZoom + 0.03 }}
+                        animate={{ opacity: 1, scale: activeFeature.previewZoom }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
+                        style={{ objectPosition: activeFeature.previewPos }}
+                        className="absolute inset-0 h-full w-full object-cover"
+                      />
+                    </AnimatePresence>
+
+                    {/* Subtle Floating Label Pill */}
+                    <div className="pointer-events-none absolute bottom-3.5 left-3.5 z-10">
+                      <AnimatePresence mode="wait">
+                        <motion.span
+                          key={activeFeature.tag}
+                          initial={{ opacity: 0, y: 6 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: -6 }}
+                          transition={{ duration: 0.25 }}
+                          className="inline-flex items-center gap-2 rounded-full bg-black/72 px-3.5 py-1.5 font-mono text-[11.5px] text-white/90 backdrop-blur-md ring-1 ring-white/12"
+                        >
+                          <span className="h-1.5 w-1.5 rounded-full bg-accent" />
+                          <span>{activeFeature.tag}</span>
+                        </motion.span>
+                      </AnimatePresence>
+                    </div>
                   </div>
-                );
-              })}
+                </div>
+              </div>
             </div>
           </div>
         </section>
 
         {/* TWO ATMOSPHERES — Dark Aurora vs Warm Milk Compare Wipe */}
-        <section id="themes" className="py-16 sm:py-28">
+        <section id="themes" className="py-16 sm:py-24">
           <div className="mx-auto max-w-6xl px-6 sm:px-10">
             <div className="mb-10 flex flex-col justify-between gap-4 md:flex-row md:items-end">
               <h2 className="text-[clamp(32px,4.4vw,54px)] font-medium leading-[1.02] tracking-[-0.04em]">
@@ -506,26 +609,29 @@ export default function App() {
               firstLabel="Dark · Aurora"
               secondLabel="Milk · Aurora"
               initialPercent={52}
-              className="shadow-[0_32px_90px_rgba(0,0,0,0.34)]"
+              className="shadow-[0_28px_80px_rgba(0,0,0,0.18)] dark:shadow-[0_32px_90px_rgba(0,0,0,0.42)]"
             />
           </div>
         </section>
 
-        {/* MONUMENTAL QUIET FINALE — Full-Bleed Surface, No Boxed Card */}
-        <section id="download" className="relative overflow-hidden border-t border-border py-24 sm:py-36">
+        {/* MONUMENTAL QUIET FINALE — Full-Bleed Surface, No SHA256 Clutter */}
+        <section
+          id="download"
+          className="relative overflow-hidden border-t border-border py-24 sm:py-32"
+        >
           {/* Subtle Warm Glow + Corner Spider-Web Silhouette */}
           <div
             className="pointer-events-none absolute inset-0"
             style={{
               background: isDark
-                ? 'radial-gradient(ellipse 60% 70% at 85% 90%, rgba(217, 107, 67, 0.14), transparent 72%)'
-                : 'radial-gradient(ellipse 60% 70% at 85% 90%, rgba(196, 85, 45, 0.10), transparent 72%)'
+                ? 'radial-gradient(ellipse 65% 75% at 86% 90%, rgba(217, 107, 67, 0.16), transparent 72%)'
+                : 'radial-gradient(ellipse 68% 80% at 86% 90%, rgba(213, 115, 73, 0.24), rgba(173, 201, 206, 0.16) 45%, transparent 74%)'
             }}
             aria-hidden="true"
           />
 
           <svg
-            className="pointer-events-none absolute -bottom-4 -right-4 h-64 w-64 text-foreground opacity-[0.07] sm:h-96 sm:w-96"
+            className="pointer-events-none absolute -bottom-4 -right-4 h-64 w-64 text-foreground opacity-[0.07] dark:opacity-[0.07] sm:h-96 sm:w-96"
             viewBox="0 0 360 360"
             fill="none"
             stroke="currentColor"
@@ -571,33 +677,11 @@ export default function App() {
                 </a>
               </Button>
             </div>
-
-            <div className="mt-8 flex max-w-md min-w-0 items-center gap-3 text-[12px] text-muted-foreground">
-              <span className="shrink-0 font-mono opacity-70">SHA256</span>
-              <code className="min-w-0 flex-1 truncate font-mono opacity-80">{release.sha256}</code>
-              <button
-                type="button"
-                onClick={copySha}
-                className="inline-flex shrink-0 items-center gap-1.5 text-foreground/75 transition-colors hover:text-accent cursor-pointer"
-              >
-                {copiedSha ? (
-                  <>
-                    <Check className="h-3.5 w-3.5 text-accent" />
-                    <span>Скопировано</span>
-                  </>
-                ) : (
-                  <>
-                    <Copy className="h-3.5 w-3.5" />
-                    <span>Копировать</span>
-                  </>
-                )}
-              </button>
-            </div>
           </div>
         </section>
       </main>
 
-      <footer className="border-t border-border py-8">
+      <footer className="border-t border-border py-7">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 text-[13px] text-muted-foreground sm:px-10">
           <div className="inline-flex items-center gap-2.5">
             <CornerWebMark className="h-4 w-4 text-foreground/75" />
@@ -620,8 +704,12 @@ export default function App() {
             >
               Релизы
             </a>
-            <a href="#top" className="transition-colors hover:text-foreground">
-              Наверх
+            <a
+              href="#top"
+              aria-label="Наверх"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-border text-muted-foreground transition-all duration-200 hover:-translate-y-0.5 hover:border-foreground hover:text-foreground"
+            >
+              <ArrowUp className="h-3.5 w-3.5" />
             </a>
           </div>
         </div>
