@@ -180,7 +180,15 @@ export function SilkWebCanvas({
       }
 
       const dark = isDarkRef.current;
-      const rgb = dark ? '244, 242, 236' : '10, 10, 12';
+      const baseRgb = dark ? [245, 242, 235] : [20, 18, 16];
+      const accentRgb = dark ? [229, 122, 79] : [196, 85, 45];
+      const mixColor = (e: number, alpha: number) => {
+        const k = Math.min(1, e * 1.15);
+        const r = Math.round(baseRgb[0] + (accentRgb[0] - baseRgb[0]) * k);
+        const g = Math.round(baseRgb[1] + (accentRgb[1] - baseRgb[1]) * k);
+        const b = Math.round(baseRgb[2] + (accentRgb[2] - baseRgb[2]) * k);
+        return `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(3)})`;
+      };
       ctx.clearRect(0, 0, width, height);
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
@@ -198,9 +206,9 @@ export function SilkWebCanvas({
         } else {
           ctx.lineTo(originX + (outer.x - originX) * spokeT, originY + (outer.y - originY) * spokeT);
         }
-        const baseA = isEdge ? (dark ? 0.34 : 0.42) : (dark ? 0.17 : 0.22);
-        ctx.strokeStyle = `rgba(${rgb}, ${(baseA + energy * 0.48).toFixed(3)})`;
-        ctx.lineWidth = (isEdge ? 2.4 : 1.35) + energy * 1.2;
+        const baseA = isEdge ? (dark ? 0.36 : 0.42) : (dark ? 0.16 : 0.21);
+        ctx.strokeStyle = mixColor(energy, baseA + energy * 0.52);
+        ctx.lineWidth = (isEdge ? 2.2 : 1.25) + energy * 1.25;
         ctx.stroke();
       }
 
@@ -231,9 +239,9 @@ export function SilkWebCanvas({
             const qy = (1 - t) * (1 - t) * a.y + 2 * (1 - t) * t * cy + t * t * b.y;
             ctx.quadraticCurveTo(a.x + (cx - a.x) * t, a.y + (cy - a.y) * t, qx, qy);
           }
-          const alpha = (dark ? 0.19 : 0.24) * (1 - r * 0.06) + energy * 0.5;
-          ctx.strokeStyle = `rgba(${rgb}, ${alpha.toFixed(3)})`;
-          ctx.lineWidth = (r === RINGS - 1 ? 1.1 : 1.45) + energy * 1.15;
+          const alpha = (dark ? 0.18 : 0.23) * (1 - r * 0.06) + energy * 0.54;
+          ctx.strokeStyle = mixColor(energy, alpha);
+          ctx.lineWidth = (r === RINGS - 1 ? 1.05 : 1.35) + energy * 1.15;
           ctx.stroke();
         }
       }
@@ -245,8 +253,8 @@ export function SilkWebCanvas({
           for (let s = 1; s < SPOKES - 1; s++) {
             const v = mesh[r][s];
             ctx.beginPath();
-            ctx.arc(v.x, v.y, 1.8 + v.energy * 2.2, 0, Math.PI * 2);
-            ctx.fillStyle = `rgba(${rgb}, ${((0.16 + v.energy * 0.7) * fade).toFixed(3)})`;
+            ctx.arc(v.x, v.y, 1.7 + v.energy * 2.4, 0, Math.PI * 2);
+            ctx.fillStyle = mixColor(v.energy, (0.18 + v.energy * 0.72) * fade);
             ctx.fill();
           }
         }
@@ -263,8 +271,8 @@ export function SilkWebCanvas({
         }
         ctx.beginPath();
         ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
-        ctx.strokeStyle = `rgba(${rgb}, ${rp.alpha.toFixed(3)})`;
-        ctx.lineWidth = 1;
+        ctx.strokeStyle = mixColor(0.85, rp.alpha);
+        ctx.lineWidth = 1.1;
         ctx.stroke();
       }
 
