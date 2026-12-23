@@ -108,74 +108,6 @@ const SCREENS: ScreenItem[] = [
   }
 ];
 
-interface FeatureItem {
-  id: string;
-  title: string;
-  short: string;
-  detail: string;
-  previewSrc: string;
-  previewPos: string;
-  previewZoom: number;
-  tag: string;
-  glowDark: string;
-  glowLight: string;
-}
-
-const FEATURES: FeatureItem[] = [
-  {
-    id: 'novpn',
-    title: 'Без VPN',
-    short: 'DoH и TCP-фрагментация внутри',
-    detail:
-      'Встроенный локальный прокси открывает SoundCloud, Spotify, Deezer и тексты напрямую — без драйверов, прав администратора и сторонних серверов.',
-    previewSrc: './assets/screenshots/settings.png',
-    previewPos: '50% 42%',
-    previewZoom: 1.06,
-    tag: 'IPv4 DoH · TCP-split',
-    glowDark: 'radial-gradient(circle at 65% 45%, rgba(217, 107, 67, 0.26), transparent 68%)',
-    glowLight: 'radial-gradient(circle at 65% 45%, rgba(212, 108, 62, 0.28), transparent 68%)'
-  },
-  {
-    id: 'silk',
-    title: 'Паутина Silk',
-    short: 'Живой граф рекомендаций',
-    detail:
-      'Подстраивается под твой вкус, настроение и язык. Любого артиста или трек можно убрать в чёрный список в один клик.',
-    previewSrc: './assets/screenshots/silk.png',
-    previewPos: '50% 44%',
-    previewZoom: 1.12,
-    tag: 'Знакомое · Баланс · Открытия',
-    glowDark: 'radial-gradient(circle at 50% 50%, rgba(86, 94, 196, 0.30), transparent 68%)',
-    glowLight: 'radial-gradient(circle at 50% 50%, rgba(92, 100, 196, 0.26), transparent 68%)'
-  },
-  {
-    id: 'lyrics',
-    title: 'Живые тексты',
-    short: 'Синхронные строки и винил',
-    detail:
-      'Таймкоды под текущий бит, мгновенный перевод, минималистичная пластинка и режим фокуса, убирающий лишний интерфейс.',
-    previewSrc: './assets/screenshots/lyrics.png',
-    previewPos: '50% 48%',
-    previewZoom: 1.05,
-    tag: 'Live Lyrics · Винил',
-    glowDark: 'radial-gradient(circle at 55% 45%, rgba(154, 96, 132, 0.28), transparent 68%)',
-    glowLight: 'radial-gradient(circle at 55% 45%, rgba(168, 102, 138, 0.26), transparent 68%)'
-  },
-  {
-    id: 'audio',
-    title: 'Чистый звук',
-    short: 'Gapless, EQ и локальные FLAC',
-    detail:
-      'Две независимые деки для бесшовных переходов, 8-полосный эквалайзер, приглушение музыки в Discord (Auto-Duck) и воспроизведение папок с диска.',
-    previewSrc: './assets/screenshots/home.png',
-    previewPos: '50% 82%',
-    previewZoom: 1.04,
-    tag: 'Dual-Deck · Auto-Duck · FLAC',
-    glowDark: 'radial-gradient(circle at 48% 55%, rgba(44, 134, 174, 0.28), transparent 68%)',
-    glowLight: 'radial-gradient(circle at 48% 55%, rgba(56, 138, 174, 0.28), transparent 68%)'
-  }
-];
-
 function formatMB(bytes: number) {
   return `${(bytes / (1024 * 1024)).toFixed(1)} МБ`;
 }
@@ -213,7 +145,6 @@ export default function App() {
   const [scrolled, setScrolled] = useState(false);
   const [release, setRelease] = useState<ReleaseMeta>(DEFAULT_RELEASE);
   const [activeScreenId, setActiveScreenId] = useState('home');
-  const [activeFeatureId, setActiveFeatureId] = useState<string>('novpn');
 
   const heroRef = useRef<HTMLElement>(null);
   const touchStartX = useRef(0);
@@ -270,11 +201,6 @@ export default function App() {
     [activeScreenId]
   );
 
-  const activeFeature = useMemo(
-    () => FEATURES.find((f) => f.id === activeFeatureId) || FEATURES[0],
-    [activeFeatureId]
-  );
-
   const dockItems = useMemo(
     () => SCREENS.map((s) => ({ id: s.id, label: s.label, icon: s.icon })),
     []
@@ -306,9 +232,6 @@ export default function App() {
           <nav className="hidden md:flex items-center gap-9 text-[13.5px] text-muted-foreground">
             <a href="#screens" className="transition-colors hover:text-foreground">
               Плеер
-            </a>
-            <a href="#features" className="transition-colors hover:text-foreground">
-              Возможности
             </a>
             <a href="#themes" className="transition-colors hover:text-foreground">
               Темы
@@ -455,134 +378,6 @@ export default function App() {
                   <span>{activeScreen.caption}</span>
                 </motion.p>
               </AnimatePresence>
-            </div>
-          </div>
-        </section>
-
-        {/* INTERACTIVE EDITORIAL FEATURES — Split Typography + Live App Preview Stage */}
-        <section id="features" className="relative py-20 sm:py-28">
-          <div className="mx-auto max-w-6xl px-6 sm:px-10">
-            <div className="mb-12 max-w-xl">
-              <h2 className="text-[clamp(32px,4.4vw,54px)] font-medium leading-[1.02] tracking-[-0.04em]">
-                Всё, что нужно{' '}
-                <span className="font-editorial font-normal text-[1.12em] text-accent">
-                  для звука
-                </span>
-              </h2>
-            </div>
-
-            <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
-              {/* Left: Interactive Minimalist Accordion List */}
-              <div className="lg:col-span-5 border-t border-border">
-                {FEATURES.map((item) => {
-                  const isHot = activeFeatureId === item.id;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onMouseEnter={() => setActiveFeatureId(item.id)}
-                      onClick={() => setActiveFeatureId(item.id)}
-                      className="group relative block w-full border-b border-border py-6 text-left transition-colors cursor-pointer"
-                    >
-                      {isHot && (
-                        <motion.span
-                          layoutId="featureEmberLine"
-                          transition={{ type: 'spring', stiffness: 360, damping: 32 }}
-                          className="pointer-events-none absolute top-0 left-0 h-[1.5px] w-full bg-accent"
-                        />
-                      )}
-
-                      <div className="flex items-baseline justify-between gap-4">
-                        <h3
-                          className={cn(
-                            'text-[22px] sm:text-[24px] font-medium tracking-[-0.03em] transition-colors duration-300',
-                            isHot
-                              ? 'text-foreground'
-                              : 'text-foreground/55 group-hover:text-foreground/85'
-                          )}
-                        >
-                          {item.title}
-                        </h3>
-                        <span
-                          className={cn(
-                            'text-[12.5px] transition-colors duration-300 shrink-0',
-                            isHot ? 'text-accent' : 'text-muted-foreground/70'
-                          )}
-                        >
-                          {item.short}
-                        </span>
-                      </div>
-
-                      <AnimatePresence initial={false}>
-                        {isHot && (
-                          <motion.div
-                            key={`${item.id}-body`}
-                            initial={{ height: 0, opacity: 0 }}
-                            animate={{ height: 'auto', opacity: 1 }}
-                            exit={{ height: 0, opacity: 0 }}
-                            transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
-                            className="overflow-hidden"
-                          >
-                            <p className="pt-3 text-[14.5px] leading-[1.65] text-muted-foreground">
-                              {item.detail}
-                            </p>
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* Right: Live Framed App Preview with Reactive Ambient Glow */}
-              <div className="relative lg:col-span-7">
-                <motion.div
-                  key={`${activeFeature.id}-glow-${isDark ? 'd' : 'l'}`}
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ duration: 0.65 }}
-                  className="pointer-events-none absolute -inset-8 rounded-[36px]"
-                  style={{
-                    background: isDark ? activeFeature.glowDark : activeFeature.glowLight
-                  }}
-                  aria-hidden="true"
-                />
-
-                <div className="relative overflow-hidden rounded-2xl bg-[#070606] shadow-[0_30px_80px_rgba(0,0,0,0.22)] dark:shadow-[0_32px_90px_rgba(0,0,0,0.5)] ring-1 ring-black/10 dark:ring-white/10">
-                  <div className="relative aspect-[16/10] w-full overflow-hidden">
-                    <AnimatePresence initial={false}>
-                      <motion.img
-                        key={activeFeature.id}
-                        src={activeFeature.previewSrc}
-                        alt={`WEB — ${activeFeature.title}`}
-                        initial={{ opacity: 0, scale: activeFeature.previewZoom + 0.03 }}
-                        animate={{ opacity: 1, scale: activeFeature.previewZoom }}
-                        exit={{ opacity: 0 }}
-                        transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
-                        style={{ objectPosition: activeFeature.previewPos }}
-                        className="absolute inset-0 h-full w-full object-cover"
-                      />
-                    </AnimatePresence>
-
-                    {/* Subtle Floating Label Pill */}
-                    <div className="pointer-events-none absolute bottom-3.5 left-3.5 z-10">
-                      <AnimatePresence mode="wait">
-                        <motion.span
-                          key={activeFeature.tag}
-                          initial={{ opacity: 0, y: 6 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          exit={{ opacity: 0, y: -6 }}
-                          transition={{ duration: 0.25 }}
-                          className="inline-flex items-center gap-2 rounded-full bg-black/72 px-3.5 py-1.5 font-mono text-[11.5px] text-white/90 backdrop-blur-md ring-1 ring-white/12"
-                        >
-                          <span className="h-1.5 w-1.5 rounded-full bg-accent" />
-                          <span>{activeFeature.tag}</span>
-                        </motion.span>
-                      </AnimatePresence>
-                    </div>
-                  </div>
-                </div>
-              </div>
             </div>
           </div>
         </section>
